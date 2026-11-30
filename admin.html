@@ -952,7 +952,7 @@
          <div id="tabFeedback" class="tab-content">
              <div class="table-wrapper" style="overflow-x: auto;">
                  <table>
-                      <thead><tr><th>Customer</th><th>Server</th><th>Overall</th><th>Server Rating</th><th>Written Feedback</th><th>Will Return</th><th>Date</th></tr></thead>
+                      <thead><tr><th>Customer</th><th>Table</th><th>Server</th><th>Overall</th><th>Server Rating</th><th>Written Feedback</th><th>Will Return</th><th>Date</th></tr></thead>
                       <tbody id="feedbackTableBody"></tbody>
                  </table>
              </div>
@@ -1494,6 +1494,7 @@
                 return `
                     <tr>
                         <td>${customerInfo}</td>
+                        <td>${f.tableNumber ? 'Table ' + escapeHtml(f.tableNumber) : '—'}</td>
                         <td>${escapeHtml(f.serverName || 'Unknown')}</td>
                         <td>⭐ ${overallRating}</td>
                         <td>⭐ ${serverRating}</td>
@@ -1504,7 +1505,7 @@
                 `;
             }).join('');
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;">No feedback found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">No feedback found</td></tr>';
             }
         }
 
