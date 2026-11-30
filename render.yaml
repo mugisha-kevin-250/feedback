@@ -20,3 +20,5 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+      - key: API_BASE_URL
+        sync: false
