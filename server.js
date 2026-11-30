@@ -1124,6 +1124,7 @@ app.get('/api/feedback', authenticateToken, async (req, res) => {
                 customerName: f.customer_name,
                 customerEmail: f.customer_email,
                 customerPhone: f.customer_phone,
+                tableNumber: f.table_number || null,
                 recommendation: q6ObjectId ? (feedbackAnswers.find(fa => fa.feedback_id.toString() === f._id.toString() && fa.question_id.toString() === q6ObjectId)?.answer || null) : null,
                 createdAt: f.created_at,
                 textAnswers: answersByFeedback[f._id.toString()] || []
@@ -1174,6 +1175,7 @@ app.get('/api/feedback', authenticateToken, async (req, res) => {
                     customerName: f.customer_name,
                     customerEmail: f.customer_email,
                     customerPhone: f.customer_phone,
+                    tableNumber: f.table_number || null,
                     recommendation: recommendationAnswer,
                     createdAt: f.created_at,
                     textAnswers: textAnswers
