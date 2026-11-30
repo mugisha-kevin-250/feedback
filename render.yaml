@@ -10,19 +10,13 @@ services:
         value: production
       - key: PORT
         value: 3000
-      - key: JWT_SECRET
-        value: serveRate-super-secret-key-change-in-production-2026
       - key: MONGODB_URI
-        value: "mongodb+srv://mugishaaimekevin_db_user:eeettt123456@cluster0.vmhyxl9.mongodb.net/?appName=Cluster0"
-      - key: EMAIL_HOST
-        value: smtp.gmail.com
-      - key: EMAIL_PORT
-        value: 587
-      - key: EMAIL_USER
-        value: aimekevinmugisha@gmail.com
-      - key: EMAIL_PASS
-        value: kowf gcic ylwk ovyp
-      - key: EMAIL_FROM
-        value: aimekevinmugisha@gmail.com
+        sync: false
+      - key: JWT_SECRET
+        sync: false
       - key: RESEND_API_KEY
-        value: your_resend_api_key_here
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
