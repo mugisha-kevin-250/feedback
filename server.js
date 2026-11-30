@@ -122,12 +122,22 @@ mongoose.connect(resolvedMongoUri, {
 })
 .catch(err => {
     console.error('❌ MongoDB connection error:', err.message);
-    console.log('⚠️  Please make sure MongoDB is running:');
-    console.log('   - Local: mongodb://localhost:27017');
-    console.log('   - Or use MongoDB Atlas with MONGODB_URI env variable');
-    console.log('💾 Using in-memory fallback mode...');
     isMongoConnected = false;
+    if (process.env.NODE_ENV === 'production') {
+        console.error('Production MongoDB connection failed. Refusing to accept writes into temporary fallback storage.');
+        process.exit(1);
+        return;
+    }
+    console.log('💾 Using local in-memory fallback mode (development only)...');
     initializeFallbackData();
+});
+
+// Never accept production API writes until the persistent database is connected.
+app.use('/api', (req, res, next) => {
+    if (process.env.NODE_ENV === 'production' && !isMongoConnected) {
+        return res.status(503).json({ error: 'Database is connecting or unavailable. Please retry shortly; no data was written.' });
+    }
+    next();
 });
 
 // =============================================
