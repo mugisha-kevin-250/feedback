@@ -42,6 +42,7 @@
             padding: 20px;
         }
 
+        .avera-qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:22px}.avera-qr-card{background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:16px;text-align:center;box-shadow:0 8px 24px rgba(50,35,20,.06);break-inside:avoid}.avera-qr-card img{width:160px;height:160px;max-width:100%;object-fit:contain}.avera-qr-card strong{display:block;color:#6e422f;font-size:1.05rem;margin:8px}.avera-qr-card a{font-size:.75rem;color:#8c654d;overflow-wrap:anywhere}.avera-qr-card .qr-logo{height:22px;object-fit:contain;margin:4px auto}@media print{body *{visibility:hidden!important}#qrGrid,#qrGrid *{visibility:visible!important}#qrGrid{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.avera-qr-card{box-shadow:none;border:1px solid #bbb}}
         .admin-page {
             max-width: 1100px;
             margin: 0 auto;
@@ -897,6 +898,8 @@
                 <button data-tab="tabQuestions">Questions</button>
                 <button data-tab="tabFeedback">Feedback</button>
                 <button data-tab="tabCustomers">Customers</button>
+                <button data-tab="tabQRCodes">Table QR Codes</button>
+                <button data-tab="tabCampaigns">Email Offers</button>
                 <button data-tab="tabReports">Reports</button>
             </div>
             
@@ -958,12 +961,22 @@
          <div id="tabCustomers" class="tab-content">
              <div class="table-wrapper">
                  <table>
-                     <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Date Added</th></tr></thead>
+                     <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Marketing emails</th><th>Date Added</th></tr></thead>
                      <tbody id="customersTableBody"></tbody>
                  </table>
              </div>
           </div>
 
+        <div id="tabQRCodes" class="tab-content">
+            <section class="recent-card"><h2 style="margin-bottom:8px">Create table QR codes</h2><p style="color:#6b7280;margin-bottom:18px">Print a QR code for every table. Scanning opens feedback with the table number attached.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="display:grid;gap:6px;font-weight:600">First table<input id="qrStart" type="number" min="1" max="500" value="1" style="padding:12px;border:1px solid #ddd;border-radius:12px"></label><label style="display:grid;gap:6px;font-weight:600">Number of tables<input id="qrCount" type="number" min="1" max="100" value="20" style="padding:12px;border:1px solid #ddd;border-radius:12px"></label><button class="btn-add" id="generateQrsBtn" type="button">Generate QR codes</button><button class="btn-add" id="printQrsBtn" type="button">Print table labels</button></div><div id="qrGrid" class="avera-qr-grid"></div></section>
+         </div>
+         <div id="tabCampaigns" class="tab-content">
+            <section class="recent-card"><h2 style="margin-bottom:8px">Send a special offer</h2><p style="color:#6b7280;margin-bottom:18px">Promotions go only to customers who explicitly agreed to receive marketing emails.</p>
+            <div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Eligible email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>Provider</strong><div class="value" style="font-size:1rem">Resend</div></div></div>
+            <form id="campaignForm" style="display:grid;gap:12px;max-width:760px"><label style="display:grid;gap:6px;font-weight:600">Email subject<input id="campaignSubject" maxlength="140" required placeholder="A free drink is waiting for you!" style="padding:13px;border:1px solid #ddd;border-radius:12px"></label><label style="display:grid;gap:6px;font-weight:600">Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Thank you for visiting Avera. Show this email to our team to enjoy your complimentary drink..." style="padding:13px;border:1px solid #ddd;border-radius:12px;font:inherit"></textarea></label><label style="display:flex;gap:9px;align-items:flex-start;color:#6b7280;font-size:.9rem"><input type="checkbox" id="campaignConfirm" required style="margin-top:3px"> I confirm this offer is accurate and intended for opted-in customers.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send offer to opted-in customers</button></form>
+            <h3 style="margin:26px 0 10px">Recent campaigns</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No campaigns yet</td></tr></tbody></table></div></section>
+         </div>
         <div id="tabReports" class="tab-content">
             <div class="stats-grid" id="reportStats" style="margin-bottom: 24px;">
                 <div class="stat-item"><strong>Total Feedback</strong><div class="value" id="reportTotal">0</div></div>
@@ -1283,6 +1296,7 @@
                 else if (tabId === 'tabQuestions') await renderQuestions();
                 else if (tabId === 'tabFeedback') await renderFeedback();
                 else if (tabId === 'tabCustomers') await renderCustomers();
+                else if (tabId === 'tabCampaigns') await renderCampaigns();
                 else if (tabId === 'tabReports') await renderReports();
             } catch (err) {
                 showToast(err.message || 'Failed to load data', 'error');
@@ -1552,6 +1566,36 @@
             }
         });
 
+        function generateTableQrs() {
+            const start=Math.max(1,Math.min(500,Number(document.getElementById('qrStart').value)||1));
+            const count=Math.max(1,Math.min(100,Number(document.getElementById('qrCount').value)||1));
+            const base=window.location.origin+window.location.pathname.replace(/admin\.html?$/i,'');
+            document.getElementById('qrGrid').innerHTML=Array.from({length:count},(_,i)=>{
+                const table=start+i,link=base+'?table='+encodeURIComponent(table);
+                const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(link);
+                return '<article class="avera-qr-card"><img src="/avera.png" class="qr-logo" alt="Avera"><strong>TABLE '+table+'</strong><img loading="lazy" src="'+qr+'" alt="QR code for table '+table+'"><a href="'+link+'" target="_blank" rel="noopener">'+link+'</a><p style="font-size:.72rem;color:#888;margin-top:5px">Scan to leave feedback</p></article>';
+            }).join('');
+        }
+        document.getElementById('generateQrsBtn').addEventListener('click',generateTableQrs);
+        document.getElementById('printQrsBtn').addEventListener('click',()=>{if(!document.getElementById('qrGrid').children.length)generateTableQrs();window.print();});
+
+        async function renderCampaigns() {
+            const [customers,campaigns]=await Promise.all([apiFetch('/customers'),apiFetch('/campaigns')]);
+            document.getElementById('eligibleCampaignCount').textContent=customers.filter(c=>c.marketingConsent===true).length;
+            const tbody=document.getElementById('campaignHistoryBody');
+            tbody.innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.subject)+'</td><td>'+(c.sent||0)+'</td><td>'+(c.failed||0)+'</td><td>'+escapeHtml(c.status||'sent')+'</td><td>'+(c.createdAt?new Date(c.createdAt).toLocaleString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No campaigns yet</td></tr>';
+        }
+        document.getElementById('campaignForm').addEventListener('submit',async event=>{
+            event.preventDefault();const button=document.getElementById('sendCampaignBtn');
+            const count=Number(document.getElementById('eligibleCampaignCount').textContent);
+            if(!count)return showToast('No opted-in email contacts are available.','error');
+            if(!confirm('Send this message to '+count+' opted-in customers?'))return;
+            button.disabled=true;button.textContent='Sending campaign…';
+            try{const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim()})});showToast('Campaign complete: '+result.sent+' sent, '+result.failed+' failed.',result.failed?'info':'success');document.getElementById('campaignForm').reset();await renderCampaigns();}
+            catch(err){showToast(err.message||'Campaign failed','error');}
+            finally{button.disabled=false;button.textContent='Send offer to opted-in customers';}
+        });
+
         // ---- Customers ----
         async function renderCustomers() {
             const customers = await apiFetch('/customers');
@@ -1561,11 +1605,12 @@
                     <td>${escapeHtml(c.name || '')}</td>
                     <td>${escapeHtml(c.email || '')}</td>
                     <td>${escapeHtml(c.phone || '')}</td>
+                    <td>${c.marketingConsent ? 'Opted in' : 'No'}</td>
                     <td>${new Date(c.createdAt).toLocaleDateString()}</td>
                 </tr>
             `).join('');
             if (customers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">No customers found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">No customers found</td></tr>';
             }
         }
 
