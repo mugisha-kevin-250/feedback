@@ -1312,10 +1312,38 @@ app.post('/api/customers', [
 
         if (isMongoConnected) {
             const db = mongoose.connection.db;
-            const result = await db.collection('customers').insertOne(customer);
-            customer.id = result.insertedId;
+            const existing = await db.collection('customers').findOne({ email: customer.email });
+            if (existing) {
+                const updates = { name: customer.name, phone: customer.phone, updated_at: new Date() };
+                if (marketingConsent === true) {
+                    updates.marketing_consent = true;
+                    updates.marketing_consent_at = existing.marketing_consent_at || new Date();
+                    updates.unsubscribed_at = null;
+                }
+                await db.collection('customers').updateOne({ _id: existing._id }, { $set: updates });
+                customer.id = existing._id;
+                customer.created_at = existing.created_at || customer.created_at;
+                customer.marketing_consent = marketingConsent === true || existing.marketing_consent === true;
+                customer.marketing_consent_at = existing.marketing_consent_at || customer.marketing_consent_at;
+                customer.unsubscribed_at = marketingConsent === true ? null : existing.unsubscribed_at || null;
+            } else {
+                const result = await db.collection('customers').insertOne(customer);
+                customer.id = result.insertedId;
+            }
         } else {
-            fallbackData.customers.push(customer);
+            const existing = fallbackData.customers.find(c => String(c.email || '').toLowerCase() === customer.email);
+            if (existing) {
+                existing.name = customer.name;
+                existing.phone = customer.phone;
+                if (marketingConsent === true) {
+                    existing.marketing_consent = true;
+                    existing.marketing_consent_at = existing.marketing_consent_at || new Date();
+                    existing.unsubscribed_at = null;
+                }
+                customer.id = existing.id;
+                customer.marketing_consent = existing.marketing_consent === true;
+                customer.created_at = existing.created_at;
+            } else fallbackData.customers.push(customer);
             saveFallbackDataToFile();
         }
 
@@ -1336,8 +1364,10 @@ app.post('/api/campaigns/send', authenticateToken, [body('subject').trim().isLen
  if(!isMongoConnected)return res.status(503).json({error:'MongoDB must be connected before sending. No emails were sent.'});
  const db=mongoose.connection.db,subject=String(req.body.subject).trim(),message=String(req.body.message).trim();
  try{
-  const list=await db.collection('customers').find({marketing_consent:true,unsubscribed_at:null,email:{$type:'string',$ne:''}}).toArray();
-  const recipients=[...new Map(list.map(c=>[String(c.email).toLowerCase(),c])).values()].slice(0,200);
+  const list=await db.collection('customers').find({email:{$type:'string',$ne:''}}).sort({created_at:-1}).toArray();
+  const latestByEmail=new Map();
+  for(const c of list){const key=String(c.email).toLowerCase();if(!latestByEmail.has(key))latestByEmail.set(key,c);}
+  const recipients=[...latestByEmail.values()].filter(c=>c.marketing_consent===true&&!c.unsubscribed_at).slice(0,200);
   if(!recipients.length)return res.status(400).json({error:'No customers have opted in to promotional emails yet.'});
   const campaign=await db.collection('email_campaigns').insertOne({subject,sent:0,failed:0,status:'sending',created_at:new Date(),created_by:req.user.email});
   const site=(process.env.FRONTEND_URL||'https://table-voice.pages.dev').replace(/\/$/,'');
