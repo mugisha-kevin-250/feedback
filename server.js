@@ -928,7 +928,7 @@ app.post('/api/feedback', [
         return res.status(400).json({ error: errors.array()[0].msg });
     }
 
-    const { serverId, answers = [], serverRating, comment, deviceInfo = {}, customerName, customerEmail, customerPhone } = req.body;
+    const { serverId, answers = [], serverRating, comment, deviceInfo = {}, customerName, customerEmail, customerPhone, tableNumber } = req.body;
 
     try {
         // Verify server exists and is active
@@ -984,6 +984,7 @@ app.post('/api/feedback', [
                 customer_name: customerName || null,
                 customer_email: customerEmail || null,
                 customer_phone: customerPhone || null,
+                table_number: tableNumber ? String(tableNumber).slice(0, 32) : null,
                 created_at: new Date()
             });
             feedbackId = result.insertedId;
@@ -1011,6 +1012,7 @@ app.post('/api/feedback', [
                 customer_name: customerName || null,
                 customer_email: customerEmail || null,
                 customer_phone: customerPhone || null,
+                table_number: tableNumber ? String(tableNumber).slice(0, 32) : null,
                 created_at: new Date()
             });
 
@@ -1292,7 +1294,7 @@ app.post('/api/customers', [
         return res.status(400).json({ error: errors.array()[0].msg });
     }
 
-    const { name, email, phone } = req.body;
+    const { name, email, phone, marketingConsent = false } = req.body;
 
     try {
         const customer = {
@@ -1300,6 +1302,9 @@ app.post('/api/customers', [
             name: name.trim(),
             email: email.trim().toLowerCase(),
             phone: phone.trim(),
+            marketing_consent: marketingConsent === true,
+            marketing_consent_at: marketingConsent === true ? new Date() : null,
+            unsubscribed_at: null,
             created_at: new Date()
         };
 
@@ -1319,6 +1324,37 @@ app.post('/api/customers', [
     }
 });
 
+// Promotional email campaigns are restricted to customers who explicitly opted in.
+app.get('/api/campaigns', authenticateToken, async (req,res)=>{
+ try{const rows=isMongoConnected?await mongoose.connection.db.collection('email_campaigns').find({}, {projection:{subject:1,sent:1,failed:1,status:1,created_at:1}}).sort({created_at:-1}).limit(30).toArray():[];res.json(rows.map(c=>({id:c._id,subject:c.subject,sent:c.sent||0,failed:c.failed||0,status:c.status||'sent',createdAt:c.created_at})));}catch(e){console.error(e);res.status(500).json({error:'Failed to load campaigns'});}
+});
+app.post('/api/campaigns/send', authenticateToken, [body('subject').trim().isLength({min:3,max:140}),body('message').trim().isLength({min:10,max:5000})], async(req,res)=>{
+ const errors=validationResult(req);if(!errors.isEmpty())return res.status(400).json({error:errors.array()[0].msg});
+ if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return res.status(503).json({error:'Configure RESEND_API_KEY and EMAIL_FROM in Render environment variables.'});
+ if(!isMongoConnected)return res.status(503).json({error:'MongoDB must be connected before sending. No emails were sent.'});
+ const db=mongoose.connection.db,subject=String(req.body.subject).trim(),message=String(req.body.message).trim();
+ try{
+  const list=await db.collection('customers').find({marketing_consent:true,unsubscribed_at:null,email:{$type:'string',$ne:''}}).toArray();
+  const recipients=[...new Map(list.map(c=>[String(c.email).toLowerCase(),c])).values()].slice(0,200);
+  if(!recipients.length)return res.status(400).json({error:'No customers have opted in to promotional emails yet.'});
+  const campaign=await db.collection('email_campaigns').insertOne({subject,sent:0,failed:0,status:'sending',created_at:new Date(),created_by:req.user.email});
+  const site=(process.env.FRONTEND_URL||'https://table-voice.pages.dev').replace(/\/$/,'');
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let sent=0,failed=0;
+  for(const customer of recipients){
+   const token=jwt.sign({email:String(customer.email).toLowerCase(),purpose:'marketing-unsubscribe'},JWT_SECRET,{expiresIn:'10y'});
+   const unsub=site+'/api/marketing/unsubscribe?token='+encodeURIComponent(token);
+   const html='<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#28251f;line-height:1.6"><div style="text-align:center;padding:24px"><img src="'+site+'/avera.png" alt="Avera" style="max-width:150px;max-height:80px"></div><h2>'+esc(subject)+'</h2><p>'+esc(message).replace(/\n/g,'<br>')+'</p><hr><p style="font-size:12px;color:#777">You receive this because you opted in to Avera updates. <a href="'+unsub+'">Unsubscribe</a></p></div>';
+   try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[customer.email],subject,html,headers:{'List-Unsubscribe':'<'+unsub+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})});if(r.ok)sent++;else{console.error('Resend delivery failed:',r.status,(await r.text()).slice(0,200));failed++;}}catch(e){console.error('Email error:',e.message);failed++;}
+  }
+  await db.collection('email_campaigns').updateOne({_id:campaign.insertedId},{$set:{sent,failed,status:failed?(sent?'partial':'failed'):'sent',completed_at:new Date()}});
+  res.json({success:true,sent,failed,total:recipients.length});
+ }catch(e){console.error('Campaign send error:',e);res.status(500).json({error:'Failed to send campaign'});}
+});
+app.get('/api/marketing/unsubscribe',async(req,res)=>{
+ try{const d=jwt.verify(String(req.query.token||''),JWT_SECRET);if(d.purpose!=='marketing-unsubscribe'||!d.email)throw Error('Bad token');const email=String(d.email).toLowerCase();if(isMongoConnected)await mongoose.connection.db.collection('customers').updateMany({email},{$set:{marketing_consent:false,unsubscribed_at:new Date()}});else{fallbackData.customers.forEach(c=>{if(String(c.email||'').toLowerCase()===email){c.marketing_consent=false;c.unsubscribed_at=new Date();}});saveFallbackDataToFile();}res.type('html').send('<main style="font-family:Arial;text-align:center;margin:15vh auto"><h1>You are unsubscribed</h1><p>Avera will no longer send promotional emails.</p></main>');}catch(e){res.status(400).type('html').send('<main style="font-family:Arial;text-align:center;margin:15vh auto"><h1>Invalid or expired unsubscribe link</h1></main>');}
+});
+
 // Get all customers (authenticated)
 app.get('/api/customers', authenticateToken, async (req, res) => {
     try {
@@ -1331,6 +1367,7 @@ app.get('/api/customers', authenticateToken, async (req, res) => {
                 name: c.name,
                 email: c.email,
                 phone: c.phone,
+                marketingConsent: c.marketing_consent === true,
                 createdAt: c.created_at
             }));
         } else {
