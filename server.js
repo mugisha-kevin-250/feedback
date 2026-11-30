@@ -41,7 +41,8 @@ function saveFallbackDataToFile() {
 }
 
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'serveRate-super-secret-key-change-in-production-2026';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'local-development-only-change-me');
+if (!JWT_SECRET) throw new Error('JWT_SECRET must be configured in Render environment variables.');
 const JWT_EXPIRY = '7d';
 
 // =============================================
@@ -107,6 +108,7 @@ if (!rawMongoUri) {
     console.log('========================================');
 }
 
+if (!MONGODB_URI && process.env.NODE_ENV === 'production') throw new Error('MONGODB_URI must be configured in Render. Refusing to start in temporary in-memory mode.');
 const resolvedMongoUri = MONGODB_URI || 'mongodb://localhost:27017/serverate';
 
 mongoose.connect(resolvedMongoUri, {
@@ -1343,7 +1345,8 @@ app.post('/api/campaigns/send', authenticateToken, [body('subject').trim().isLen
   let sent=0,failed=0;
   for(const customer of recipients){
    const token=jwt.sign({email:String(customer.email).toLowerCase(),purpose:'marketing-unsubscribe'},JWT_SECRET,{expiresIn:'10y'});
-   const unsub=site+'/api/marketing/unsubscribe?token='+encodeURIComponent(token);
+   const apiBase=(process.env.API_BASE_URL||'https://customer-feedback-rev1.onrender.com/api').replace(/\\/$/,'');
+   const unsub=apiBase+'/marketing/unsubscribe?token='+encodeURIComponent(token);
    const html='<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#28251f;line-height:1.6"><div style="text-align:center;padding:24px"><img src="'+site+'/avera.png" alt="Avera" style="max-width:150px;max-height:80px"></div><h2>'+esc(subject)+'</h2><p>'+esc(message).replace(/\n/g,'<br>')+'</p><hr><p style="font-size:12px;color:#777">You receive this because you opted in to Avera updates. <a href="'+unsub+'">Unsubscribe</a></p></div>';
    try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[customer.email],subject,html,headers:{'List-Unsubscribe':'<'+unsub+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})});if(r.ok)sent++;else{console.error('Resend delivery failed:',r.status,(await r.text()).slice(0,200));failed++;}}catch(e){console.error('Email error:',e.message);failed++;}
   }
