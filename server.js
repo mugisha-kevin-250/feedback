@@ -1345,7 +1345,7 @@ app.post('/api/campaigns/send', authenticateToken, [body('subject').trim().isLen
   let sent=0,failed=0;
   for(const customer of recipients){
    const token=jwt.sign({email:String(customer.email).toLowerCase(),purpose:'marketing-unsubscribe'},JWT_SECRET,{expiresIn:'10y'});
-   const apiBase=(process.env.API_BASE_URL||'https://customer-feedback-rev1.onrender.com/api').replace(/\\/$/,'');
+   const apiBase=(process.env.API_BASE_URL||'https://customer-feedback-rev1.onrender.com/api').replace(/\/$/,'');
    const unsub=apiBase+'/marketing/unsubscribe?token='+encodeURIComponent(token);
    const html='<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#28251f;line-height:1.6"><div style="text-align:center;padding:24px"><img src="'+site+'/avera.png" alt="Avera" style="max-width:150px;max-height:80px"></div><h2>'+esc(subject)+'</h2><p>'+esc(message).replace(/\n/g,'<br>')+'</p><hr><p style="font-size:12px;color:#777">You receive this because you opted in to Avera updates. <a href="'+unsub+'">Unsubscribe</a></p></div>';
    try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[customer.email],subject,html,headers:{'List-Unsubscribe':'<'+unsub+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})});if(r.ok)sent++;else{console.error('Resend delivery failed:',r.status,(await r.text()).slice(0,200));failed++;}}catch(e){console.error('Email error:',e.message);failed++;}
