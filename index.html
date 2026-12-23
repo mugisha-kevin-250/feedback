@@ -1077,9 +1077,11 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 .avera-contact-story h1{margin:0 0 10px;color:#fff;font:700 clamp(2.4rem,4.5vw,3.8rem)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.04em}
 .avera-contact-story h2{margin:0 0 4px;color:#fff;font:700 clamp(1.1rem,2vw,1.45rem)/1.2 Georgia,serif}
 .avera-contact-story>p{max-width:410px;margin:0;color:#fff;font:500 .9rem/1.35 Arial,sans-serif;text-shadow:0 1px 4px #0008}
-.avera-contact-visual{position:relative;isolation:isolate;width:min(100%,560px);height:255px;margin:12px 0 0;overflow:hidden;border-radius:18px;background:linear-gradient(0deg,#07180f 0%,transparent 65%);pointer-events:none;user-select:none}
-.avera-contact-visual:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(0deg,rgba(4,20,12,.48),transparent);z-index:1}
-.avera-contact-visual>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.96;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.avera-contact-visual{position:relative;isolation:isolate;width:min(100%,560px);height:300px;margin:4px 0 -10px;overflow:visible;border-radius:0;background:transparent;pointer-events:none;user-select:none}
+.avera-contact-visual:after{content:"";position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(0deg,rgba(4,20,12,.16),transparent);z-index:1;pointer-events:none}
+.avera-contact-visual>img{position:absolute;left:2%;bottom:-2px;display:block;width:auto;height:112%;max-width:72%;object-fit:contain;object-position:left bottom;opacity:1;filter:url(#avera-remove-checker);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.avera-robot-note{right:3%;bottom:35px}
+.avera-experience-tag{left:43%;top:18px}
 .avera-robot-note{position:absolute;z-index:2;right:5%;bottom:13px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(228,197,125,.7);border-radius:14px;background:rgba(5,28,18,.88);color:#fff;box-shadow:0 8px 24px #0007}
 .avera-robot-note>i{font-size:1.7rem;color:#7de2f2}.avera-robot-note span{display:grid;gap:2px}.avera-robot-note strong{font-size:.72rem}.avera-robot-note small{font-size:.62rem;color:#d9c58f}
 .avera-experience-tag{position:absolute;z-index:2;left:8%;top:12px;padding:7px 10px;border-radius:9px;background:#fff;color:#263a2c;font-size:.66rem;font-weight:800;box-shadow:0 4px 15px #0005}.avera-experience-tag i{color:#d9a52c}
@@ -1099,12 +1101,14 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 .avera-contact-footer{grid-column:1/-1;position:relative;z-index:2;display:flex;align-items:center;gap:clamp(12px,3vw,34px);min-height:42px;padding:10px 2px 0;border-top:1px solid rgba(218,185,112,.32);color:#e7d5a7;font-size:.63rem}
 .avera-contact-footer>div{display:flex;align-items:center;gap:7px;line-height:1.2}.avera-contact-footer i{color:#d8b968;font-size:.9rem}.avera-contact-footer .avera-footer-edit{gap:5px}.avera-footer-edit strong{font:700 1rem Georgia,serif;color:#fff}.avera-contact-footer em{margin-left:auto;color:#e8d6b3;font:italic .72rem Georgia,serif}.avera-footer-share{margin-left:8px;color:#fff;font-size:1rem}
 @keyframes averaRefReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes averaRefFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media(max-width:760px){.tablet-container:has(#contactStepScreen:not(.hidden)){width:calc(100% - 16px)}#contactStepScreen.avera-contact-layout{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:18px;min-height:unset;margin:8px auto;padding:20px 17px 13px;border-radius:20px}.avera-contact-brand{margin-bottom:8px}.avera-contact-brand img{width:43px;height:36px}.avera-contact-story h1{font-size:2.55rem}.avera-contact-story>p{font-size:.86rem;max-width:100%}.avera-contact-visual{height:190px;width:100%;margin-top:12px}.avera-contact-form{max-width:none;padding:18px 17px}.avera-form-brand{margin-bottom:10px}.avera-contact-footer{flex-wrap:wrap;gap:10px 16px;padding-top:10px}.avera-contact-footer em{width:100%;margin:0;text-align:right}.avera-footer-share{display:none}}
+@media(max-width:760px){.tablet-container:has(#contactStepScreen:not(.hidden)){width:calc(100% - 16px)}#contactStepScreen.avera-contact-layout{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:18px;min-height:unset;margin:8px auto;padding:20px 17px 13px;border-radius:20px}.avera-contact-brand{margin-bottom:8px}.avera-contact-brand img{width:43px;height:36px}.avera-contact-story h1{font-size:2.55rem}.avera-contact-story>p{font-size:.86rem;max-width:100%}.avera-contact-visual{height:245px;width:100%;margin:-2px 0 -8px}.avera-contact-visual>img{height:112%;max-width:82%;left:0}.avera-experience-tag{left:auto;right:3%;top:8px}.avera-robot-note{right:2%;bottom:24px}.avera-contact-form{max-width:none;padding:18px 17px}.avera-form-brand{margin-bottom:10px}.avera-contact-footer{flex-wrap:wrap;gap:10px 16px;padding-top:10px}.avera-contact-footer em{width:100%;margin:0;text-align:right}.avera-footer-share{display:none}}
 @media(prefers-reduced-motion:reduce){#contactStepScreen.avera-contact-layout,.avera-contact-form{animation:none!important;transition:none!important}}
 </style>
 
 </head>
 <body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden"><filter id="avera-remove-checker" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.68 -2.29 -0.23 0 2.5"/></filter></svg>
+
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
 
     <div id="confirmModal" class="confirm-modal-overlay">
