@@ -901,6 +901,16 @@
         .server-badge:hover { background:#dfeadd; }
         .avera-consent { background:#fff8ef; border-color:#e8d8c4; }
         @media(prefers-reduced-motion:reduce) { #averaThreeScene { display:none; } }
+
+        /* Avera contact step — high-contrast editorial panel */
+        #contactStepScreen{position:relative;isolation:isolate;min-height:min(760px,90vh);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.88fr);align-items:center;gap:clamp(24px,5vw,64px);width:min(1120px,calc(100% - 28px));margin:28px auto;padding:clamp(22px,5vw,58px);overflow:hidden;border:1px solid rgba(207,180,125,.38);border-radius:30px;background:linear-gradient(125deg,#10281f 0%,#173b2d 55%,#0b1b15 100%);box-shadow:0 30px 90px rgba(8,27,18,.25);color:#fff;animation:averaContactEnter 1.15s cubic-bezier(.2,.7,.2,1) both}
+        #contactStepScreen::before,#contactStepScreen::after{content:'';position:absolute;z-index:-1;border:1px solid rgba(211,184,129,.18);border-radius:50%;pointer-events:none;animation:averaOrbit 28s linear infinite}
+        #contactStepScreen::before{width:440px;height:440px;right:-180px;top:-210px}#contactStepScreen::after{width:300px;height:300px;left:-180px;bottom:-190px;animation-direction:reverse}
+        .avera-contact-story{position:relative;z-index:1;text-align:left;max-width:500px}.avera-contact-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px;color:#e5d2a8;font-size:.82rem;font-weight:800;letter-spacing:.22em}.avera-contact-brand img{width:58px;height:58px;object-fit:cover;border-radius:50%;border:1px solid #c7a96f;box-shadow:0 8px 26px #0004}.avera-contact-kicker{font-size:.72rem;font-weight:800;letter-spacing:.2em;color:#d6b879;text-transform:uppercase}.avera-contact-story h1{font:600 clamp(2.3rem,5vw,4.1rem)/1.08 'Playfair Display',Georgia,serif;color:#fff;margin:13px 0 18px}.avera-contact-story>p{max-width:430px;color:#d4dfd7;font-size:1.04rem;line-height:1.8}.avera-contact-robot{display:flex;align-items:center;gap:14px;margin-top:30px;padding:15px 18px;width:max-content;max-width:100%;border:1px solid #ffffff24;border-radius:18px;background:#ffffff0b;color:#e9d8b4}.avera-contact-robot i{font-size:1.65rem;color:#d6b879}.avera-contact-robot span{display:grid;gap:3px}.avera-contact-robot small{color:#b9c9bf;font-size:.78rem}
+        .avera-contact-form{position:relative;z-index:1;padding:clamp(22px,3.5vw,36px);border:1px solid rgba(255,255,255,.65);border-radius:24px;background:#fffdf8;color:#20372a;box-shadow:0 25px 70px #0003;text-align:left;animation:averaFormFloat 12s ease-in-out infinite}.avera-contact-form h2{font:600 1.75rem 'Playfair Display',Georgia,serif;margin:0 0 7px;color:#173c2c}.avera-contact-form>p{font-size:.91rem;line-height:1.6;color:#5b6b60;margin:0 0 22px}.avera-contact-field{display:grid;gap:7px;margin:15px 0}.avera-contact-field label{font-size:.88rem;font-weight:800;color:#263e30}.avera-contact-field input{width:100%;min-height:52px;padding:13px 15px;border:1.5px solid #d5ddd4;border-radius:13px;background:#fff;color:#172d21;font:600 1rem 'DM Sans',Arial,sans-serif;outline:none;transition:border-color .45s ease,box-shadow .45s ease,transform .45s ease}.avera-contact-field input::placeholder{color:#7c887e;opacity:1;font-weight:400}.avera-contact-field input:focus{border-color:#347452;box-shadow:0 0 0 4px #3474521c;transform:translateY(-1px)}.avera-contact-form .btn-primary{width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(115deg,#1c5239,#286d4b);color:#fff;font:800 1rem 'DM Sans',Arial,sans-serif;letter-spacing:.02em;box-shadow:0 10px 24px #1b553a35;transition:transform .5s ease,box-shadow .5s ease,filter .5s ease}.avera-contact-form .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px #1b553a45;filter:brightness(1.06)}#contactError{color:#b42318;font-weight:700;font-size:.85rem}
+        @keyframes averaContactEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes averaOrbit{to{transform:rotate(360deg)}}@keyframes averaFormFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        @media(max-width:760px){#contactStepScreen{grid-template-columns:1fr;gap:24px;min-height:unset;margin:14px auto;padding:24px 18px;border-radius:22px}.avera-contact-brand{margin-bottom:20px}.avera-contact-story h1{font-size:2.5rem}.avera-contact-story>p{font-size:.96rem}.avera-contact-robot{margin-top:18px}.avera-contact-form{padding:22px 18px}}
+        @media(prefers-reduced-motion:reduce){#contactStepScreen,.avera-contact-form,#contactStepScreen::before,#contactStepScreen::after{animation:none!important;transition:none!important}}
 </style>
 
 <style id="avera-restaurant-refresh">
@@ -1076,28 +1086,24 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             </div>
             <div class="avera-welcome-bottom"><span>GOOD FOOD. WARM MOMENTS.</span><span>HOSPITALITY, WITH HEART.</span></div>
 </div>
-        <!-- Contact step (step 2) -->
-        <div id="contactStepScreen" class="welcome-screen hidden">
-            <div class="icon-large"><i class="fas fa-address-card"></i></div>
-            <h1>About your visit</h1>
-            <p>Share your contact details so Avera can understand your visit. Email updates are optional and you can subscribe after submitting feedback.</p>
-            <div style="margin-top:20px; padding: 24px; background: #f8fafc; border-radius: 24px; border: 2px solid #edf2f7; text-align: left; max-width: 420px; margin-left: auto; margin-right: auto;">
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.9rem; color: #1e293b; margin-bottom: 4px;">Your Name</label>
-                    <input type="text" id="customerName" placeholder="Enter your name" style="width: 100%; padding: 12px 16px; border: 2px solid #dce1ec; border-radius: 20px; font-size: 1rem; font-family: inherit;" />
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.9rem; color: #1e293b; margin-bottom: 4px;">Email</label>
-                    <input type="email" id="customerEmail" placeholder="your@email.com" style="width: 100%; padding: 12px 16px; border: 2px solid #dce1ec; border-radius: 20px; font-size: 1rem; font-family: inherit;" />
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.9rem; color: #1e293b; margin-bottom: 4px;">Phone Number</label>
-                    <input type="tel" id="customerPhone" placeholder="+1 234 567 890" style="width: 100%; padding: 12px 16px; border: 2px solid #dce1ec; border-radius: 20px; font-size: 1rem; font-family: inherit;" />
-                </div>
-                <div id="contactError" class="error-message" style="text-align: center; margin-bottom: 8px;">⚠️ Please fill in all fields.</div>
-                <button class="btn-primary" id="submitContactBtn" style="width: 100%; font-size: 1.2rem; padding: 14px 32px; margin-top: 8px;"><i class="fas fa-check"></i> Continue</button>
+        <!-- Contact step: premium Avera welcome and contact form -->
+        <section id="contactStepScreen" class="welcome-screen hidden" aria-labelledby="contactTitle">
+            <div class="avera-contact-story">
+                <div class="avera-contact-brand"><img src="/avera.png" alt="Avera logo"><span>AVERA<br><small style="font-weight:500;letter-spacing:.12em">HOSPITALITY WITH HEART</small></span></div>
+                <div class="avera-contact-kicker">A MOMENT WITH AVERA</div>
+                <h1 id="contactTitle">About your visit.</h1>
+                <p>Your experience helps us make every visit more thoughtful. Share a few details before you begin. Your email is optional, and you can choose whether to receive updates after submitting feedback.</p>
+                <div class="avera-contact-robot"><i class="fas fa-robot" aria-hidden="true"></i><span><strong>Avera Guest Assistant</strong><small>Helping us understand and improve your experience.</small></span></div>
             </div>
-        </div>
+            <form class="avera-contact-form" id="averaContactForm" novalidate>
+                <h2>Let’s get acquainted</h2><p>Your details help us understand your visit. We respect your privacy.</p>
+                <div class="avera-contact-field"><label for="customerName">Your name</label><input type="text" id="customerName" placeholder="Enter your name" autocomplete="name"></div>
+                <div class="avera-contact-field"><label for="customerEmail">Email address <span style="font-weight:500;color:#77847a">(optional)</span></label><input type="email" id="customerEmail" placeholder="you@example.com" autocomplete="email"></div>
+                <div class="avera-contact-field"><label for="customerPhone">Phone number</label><input type="tel" id="customerPhone" placeholder="+250 7XX XXX XXX" autocomplete="tel"></div>
+                <div id="contactError" class="error-message" role="alert" style="text-align:left;margin:8px 0">Please enter your name and phone number.</div>
+                <button class="btn-primary" id="submitContactBtn" type="submit"><i class="fas fa-arrow-right"></i> Continue</button>
+            </form>
+        </section>
         <!-- Questions container -->
         <div id="questionsContainer" class="question-container hidden"></div>
         <!-- Thank you -->
@@ -1609,6 +1615,9 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             if (currentStep > 2) goToStep(currentStep - 1);
         });
 
+        // Prevent the visual form wrapper from causing a page reload.
+        document.getElementById('averaContactForm').addEventListener('submit', event => event.preventDefault());
+
         // Contact form submission
         document.getElementById('submitContactBtn').addEventListener('click', async () => {
             const name = document.getElementById('customerName').value.trim();
@@ -1616,8 +1625,9 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             const phone = document.getElementById('customerPhone').value.trim();
             const errorEl = document.getElementById('contactError');
 
-            if (!name || !email || !phone) {
+            if (!name || !phone || (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
                 errorEl.classList.add('visible');
+                errorEl.textContent = 'Please enter your name and a valid phone number. Email is optional.';
                 return;
             }
             errorEl.classList.remove('visible');
