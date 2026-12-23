@@ -495,31 +495,47 @@
         .hidden {
             display: none !important;
         }
+        /* Full-screen Avera branded startup loader. It stays above the page
+           until required content and visual assets have finished loading. */
         .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.92);
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 35%, #244b38 0%, #142f23 48%, #091810 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 100;
-            border-radius: inherit;
+            z-index: 99999;
+            border-radius: 0;
             flex-direction: column;
-            gap: 16px;
+            gap: 15px;
+            color: #fff;
+            overflow: hidden;
+            isolation: isolate;
         }
-        .loading-overlay i {
-            font-size: 3.2rem;
-            color: #4f46e5;
-            animation: spin 1s linear infinite;
+        .loading-overlay::before,.loading-overlay::after {
+            content: "";
+            position: absolute;
+            width: min(72vw,520px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(220,190,125,.12);
+            border-radius: 50%;
+            z-index: -1;
+            animation: averaLoaderOrbit 8s linear infinite;
         }
-        .loading-overlay p {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #475569;
-        }
+        .loading-overlay::after {width:min(92vw,680px);animation-duration:13s;animation-direction:reverse}
+        .avera-loader-logo {width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 8px 24px #0005);animation:averaLoaderPulse 2s ease-in-out infinite}
+        .loading-overlay .avera-loader-spinner {width:30px;height:30px;border:3px solid rgba(255,255,255,.2);border-top-color:#dfbf78;border-right-color:#dfbf78;border-radius:50%;animation:averaLoaderSpin .85s linear infinite}
+        .loading-overlay p {font-size:1rem;font-weight:700;letter-spacing:.04em;color:#fff;margin:3px 0 0}
+        .avera-loader-caption {font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#dfbf78}
+        .avera-loader-track {width:min(190px,55vw);height:3px;background:#ffffff25;border-radius:9px;overflow:hidden;margin-top:8px}
+        .avera-loader-track::after {content:"";display:block;width:42%;height:100%;background:#dfbf78;border-radius:9px;animation:averaLoaderProgress 1.6s ease-in-out infinite}
+        @keyframes averaLoaderSpin{to{transform:rotate(360deg)}}
+        @keyframes averaLoaderPulse{50%{transform:scale(1.045);opacity:.82}}
+        @keyframes averaLoaderOrbit{to{transform:rotate(360deg)}}
+        @keyframes averaLoaderProgress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
         .progress-dots {
             display: flex;
             gap: 10px;
@@ -1138,9 +1154,12 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         <img src="/avera.png" alt="Avera" class="brand-logo" onerror="this.style.display='none'">
     </div>
     <div class="feedback-card" id="feedbackCard">
-        <div id="loadingOverlay" class="loading-overlay hidden">
-            <i class="fas fa-spinner"></i>
-            <p>Loading...</p>
+        <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading Avera">
+            <img class="avera-loader-logo" src="/avera.png" alt="Avera">
+            <span class="avera-loader-caption">Avera Restaurant</span>
+            <span class="avera-loader-spinner" aria-hidden="true"></span>
+            <p id="loadingMessage">Preparing your experience…</p>
+            <span class="avera-loader-track" aria-hidden="true"></span>
         </div>
         <!-- Server selection (step 0) -->
         <div id="serverSelectScreen" class="welcome-screen hidden">
@@ -1846,21 +1865,49 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             }
         });
 
-        // Keep the loader visible until all required startup data has finished loading.
+        // Keep the branded loader fixed on screen until API data, fonts and
+        // the welcome artwork are ready. Never reveal a partially-built page.
         (async function bootstrapFeedbackApp(){
             showLoader();
+            const loadingMessage = document.getElementById('loadingMessage');
+            const setLoadingMessage = message => { if (loadingMessage) loadingMessage.textContent = message; };
             if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
             try {
+                setLoadingMessage('Loading feedback questions…');
                 const tasks = [loadQuestions(false)];
                 if (restaurantDevice) tasks.push(loadServers(false));
                 await Promise.all(tasks);
+
                 if (!questions.length) throw new Error('Feedback questions could not be loaded.');
-                goToStep(restaurantDevice ? 0 : 1);
+                if (restaurantDevice && !assignedKiosk && !serversLoaded) throw new Error('Server list could not be loaded.');
+
+                setLoadingMessage('Preparing the welcome page…');
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+                const welcomeImage = document.querySelector('.avera-welcome-image');
+                if (welcomeImage) {
+                    const background = getComputedStyle(welcomeImage).backgroundImage;
+                    const imageUrl = background && background.match(/url\(["']?(.*?)["']?\)/);
+                    if (imageUrl && imageUrl[1]) {
+                        await new Promise(resolve => {
+                            const image = new Image();
+                            image.onload = resolve;
+                            image.onerror = resolve;
+                            image.src = imageUrl[1];
+                            if (image.complete) resolve();
+                        });
+                    }
+                }
+
+                renderAllQuestions();
+                goToStep(restaurantDevice && !assignedKiosk ? 0 : 1);
+                requestAnimationFrame(() => requestAnimationFrame(hideLoader));
             } catch (error) {
                 console.error('Avera startup failed:', error);
-                await showAlertModal('Avera could not load all required data. Please check your connection and reload the page.');
-                dom.welcome.classList.remove('hidden');
-            } finally { hideLoader(); }
+                setLoadingMessage('Avera could not finish loading. Please check your connection and reload.');
+                // Keep the branded loader visible instead of exposing an empty or
+                // partially-loaded welcome screen.
+            }
         })();
     })();
 </script>
