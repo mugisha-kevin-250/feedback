@@ -1012,6 +1012,31 @@ body{isolation:isolate}
 #averaThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;opacity:.55}
 .tablet-container,.admin-page{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){#avera-particle-canvas,#averaThreeScene{display:none!important}}
+
+        /* Final Avera visual overrides: kept after legacy admin styles. */
+        #loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,rgba(16,41,31,.92),rgba(24,61,46,.90) 52%,rgba(11,28,22,.94));padding:28px;overflow:auto}
+        #averaThreeScene{display:block!important;position:fixed!important;inset:0!important;z-index:99998!important;pointer-events:none!important;opacity:.8}
+        .login-layout{position:relative;z-index:100000;width:min(1100px,100%);display:grid;grid-template-columns:1.05fr .85fr;gap:30px;align-items:center}
+        .login-about{color:#fff;padding:34px 18px}.login-about-brand{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;letter-spacing:.22em;margin-bottom:46px}
+        .login-about-brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}.login-eyebrow,.avera-section-kicker{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#c9a66d}
+        .login-about h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;max-width:600px;margin:16px 0}.login-about>p{max-width:520px;color:#d0ddd5;font-size:1.05rem;line-height:1.7;margin-bottom:28px}
+        .login-feature{display:flex;gap:14px;align-items:center;margin:17px 0;color:#f6f3ec}.login-feature>i{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#d5b477}
+        .login-feature span{display:grid;gap:3px}.login-feature small{color:#b9c9c0}
+        .login-card{max-width:440px;justify-self:end;background:rgba(255,252,247,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 90px rgba(0,0,0,.3);border-radius:28px;padding:42px 36px}
+        .login-card::before{background:linear-gradient(90deg,#1d5b42,#c9a66d,#1d5b42)}.login-logo{background:linear-gradient(135deg,#173e2e,#28684b);border-radius:50%;box-shadow:0 8px 24px rgba(30,78,56,.24)}
+        .login-card input:focus{border-color:#276548;box-shadow:0 0 0 4px rgba(39,101,72,.12)}.login-card button{background:linear-gradient(135deg,#246047,#123c2e);box-shadow:0 8px 20px rgba(25,73,51,.24)}
+        .avera-search-label,.avera-message-form label{display:grid;gap:7px;font-weight:700;color:#314438}
+        .avera-search-label input,.avera-message-form input,.avera-message-form select,.avera-message-form textarea{width:100%;padding:12px 14px;border:1px solid #d9e1da;border-radius:12px;background:#fff;color:#24382d;font:inherit}
+        .avera-message-form{display:grid;gap:14px;max-width:760px}.avera-customer-picker{display:grid;gap:12px;padding:15px;background:#f6f8f4;border:1px solid #e0e8df;border-radius:16px}.avera-customer-picker[hidden]{display:none}
+        .avera-customer-picker p,.avera-security-card>p{color:#738076;font-size:.9rem}.avera-message-confirm{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:.9rem}.avera-message-confirm input{width:18px!important;margin-top:3px}
+        .avera-call-link{display:inline-flex;align-items:center;gap:6px;color:#216044;font-weight:700;text-decoration:none}
+        .avera-common-qr{text-align:center}.avera-common-qr>p{max-width:650px;margin:10px auto 22px;color:#69776d;line-height:1.6}
+        .avera-common-qr-card{width:min(350px,100%);margin:0 auto;padding:22px;display:grid;justify-items:center;gap:12px;border:1px solid #e5e5dc;border-radius:24px;background:#fffdf8;box-shadow:0 18px 45px rgba(31,58,43,.1)}
+        .avera-common-qr-logo{width:60px;height:60px;object-fit:contain;border-radius:50%}.avera-common-qr-image img{display:block;width:min(250px,60vw);height:auto}
+        .avera-common-qr-card strong{font-size:.78rem;letter-spacing:.1em;color:#284c39}.avera-common-qr-card a{color:#286748;overflow-wrap:anywhere}
+        .avera-qr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}.avera-qr-note{font-size:.9rem}
+        @media(max-width:760px){#loginOverlay{padding:16px}.login-layout{grid-template-columns:1fr;gap:18px}.login-about{padding:12px 8px}.login-about-brand{margin-bottom:18px}.login-about h1{font-size:2rem}.login-about>p{font-size:.95rem;margin-bottom:16px}.login-feature{display:none}.login-card{justify-self:stretch;max-width:none;padding:30px 22px}}
+        @media print{body *{visibility:hidden!important}.avera-common-qr-card,.avera-common-qr-card *{visibility:visible!important}.avera-common-qr-card{position:absolute;left:50%;top:40px;transform:translateX(-50%);box-shadow:none}}
 </style>
 </head>
 <body>
