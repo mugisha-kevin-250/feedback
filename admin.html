@@ -1081,7 +1081,9 @@ body{isolation:isolate}
 @media(max-width:460px){.avera-quick-actions{grid-template-columns:1fr}.avera-dashboard-hero{border-radius:18px}.avera-quick-actions button{min-height:68px}}
 @media(prefers-reduced-motion:reduce){.avera-quick-actions button,.admin-main .stat-item{transition:none!important}}
 </style>
-</head>
+<style id="avera-menu-admin-style">
+.avera-menu-admin{margin:20px 0;padding:24px}.avera-menu-admin h2{margin:8px 0}.avera-menu-admin>p{color:#78857b;margin-bottom:18px}.avera-menu-admin .avera-message-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:20px}.avera-menu-admin .avera-message-form label{display:grid;gap:6px;font-size:.84rem;font-weight:700}.avera-menu-admin .avera-message-form input:not([type=checkbox]),.avera-menu-admin .avera-message-form select,.avera-menu-admin .avera-message-form textarea{width:100%;padding:11px;border:1px solid #d8dfd8;border-radius:8px;font:inherit;background:#fff;color:#24372c}.menu-admin-list{display:grid;gap:9px}.menu-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #e4e9e3;border-radius:10px}.menu-admin-row strong{display:block;color:#23392c}.menu-admin-row small{color:#77867b}.menu-admin-actions{display:flex;gap:7px;flex-wrap:wrap}.menu-admin-actions button{border:1px solid #d9e1d9;border-radius:7px;background:#fff;padding:8px 10px;cursor:pointer;color:#254333}.menu-admin-actions button.delete{color:#a13e32}.menu-admin-empty{padding:16px;color:#78857b}@media(max-width:650px){.avera-menu-admin .avera-message-form{grid-template-columns:1fr}.menu-admin-row{align-items:flex-start;flex-direction:column}}
+</style></head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
     <div id="loginOverlay"><div class="login-layout"><section class="login-about">
@@ -1105,6 +1107,7 @@ body{isolation:isolate}
             <div class="tabs" id="adminTabs">
                 <button class="active" data-tab="tabDashboard">Dashboard</button>
                 <button data-tab="tabServers">Servers</button>
+                <button data-tab="tabMenu">Digital Menu</button>
                 <button data-tab="tabQuestions">Questions</button>
                 <button data-tab="tabFeedback">Feedback</button>
                 <button data-tab="tabCustomers">Customers</button>
@@ -1188,7 +1191,11 @@ body{isolation:isolate}
 <label>Email subject<input id="campaignSubject" maxlength="140" required placeholder="A message from Avera"></label><label>Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Write your message to the customer…"></textarea></label>
 <label class="avera-message-confirm"><input type="checkbox" id="campaignConfirm" required> I confirm that this message is appropriate and the selected recipients have subscribed.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send message</button></form>
 <h3 style="margin:26px 0 10px">Recent messages</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No messages yet</td></tr></tbody></table></div></section></div>
-<div id="tabSettings" class="tab-content"><section class="recent-card avera-security-card"><span class="avera-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
+<div id="tabMenu" class="tab-content">
+<section class="recent-card avera-menu-admin"><span class="avera-section-kicker">AVERA DIGITAL MENU</span><h2>Menu categories</h2><p>Create and manage the categories customers can browse.</p>
+<form id="menuCategoryForm" class="avera-message-form"><input type="hidden" id="menuCategoryId"><label>Category name<input id="menuCategoryName" required placeholder="Main dishes"></label><label>Description<input id="menuCategoryDescription" placeholder="Optional description"></label><div><button class="btn-add" type="submit" id="saveMenuCategory">Add category</button><button class="btn-add" type="button" id="cancelMenuCategory" hidden>Cancel</button></div></form><div id="menuCategoriesList" class="menu-admin-list"></div></section>
+<section class="recent-card avera-menu-admin"><span class="avera-section-kicker">PRODUCT CATALOGUE</span><h2>Menu products</h2><p>Add products with names, prices, descriptions and optional photos.</p>
+<form id="menuProductForm" class="avera-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Image URL (optional)<input id="menuProductImage" type="url" placeholder="https://..."></label><label><input id="menuProductAvailable" type="checkbox" checked> Available to customers</label><div><button class="btn-add" type="submit" id="saveMenuProduct">Add product</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button></div></form><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card avera-security-card"><span class="avera-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
 <form id="adminCredentialsForm" class="avera-message-form"><label>Current password<input type="password" id="adminCurrentPassword" autocomplete="current-password" required></label>
 <label>New administrator email (optional)<input type="email" id="adminNewEmail" autocomplete="email" placeholder="new-email@example.com"></label>
 <label>New password (optional)<input type="password" id="adminNewPassword" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
@@ -1499,6 +1506,7 @@ body{isolation:isolate}
             try {
                 if (tabId === 'tabDashboard') await renderDashboard();
                 else if (tabId === 'tabServers') await renderServers();
+                else if (tabId === 'tabMenu') await renderMenuAdmin();
                 else if (tabId === 'tabQuestions') await renderQuestions();
                 else if (tabId === 'tabFeedback') await renderFeedback();
                 else if (tabId === 'tabCustomers') await renderCustomers();
@@ -1509,6 +1517,22 @@ body{isolation:isolate}
             }
         }
 
+        let menuAdminCategories = [], menuAdminProducts = [];
+        async function renderMenuAdmin(){
+          [menuAdminCategories,menuAdminProducts]=await Promise.all([apiFetch('/admin/menu/categories'),apiFetch('/admin/menu/products')]);
+          const sel=document.getElementById('menuProductCategory');sel.innerHTML='<option value="">Select category</option>'+menuAdminCategories.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.name)+'</option>').join('');
+          document.getElementById('menuCategoriesList').innerHTML=menuAdminCategories.length?menuAdminCategories.map(c=>'<div class="menu-admin-row"><div><strong>'+escapeHtml(c.name)+'</strong><small>'+escapeHtml(c.description||'')+'</small></div><div class="menu-admin-actions"><button type="button" data-cat-edit="'+escapeHtml(c.id)+'">Edit</button><button type="button" class="delete" data-cat-del="'+escapeHtml(c.id)+'">Delete</button></div></div>').join(''):'<div class="menu-admin-empty">No categories yet.</div>';
+          document.getElementById('menuProductsList').innerHTML=menuAdminProducts.length?menuAdminProducts.map(p=>'<div class="menu-admin-row"><div><strong>'+escapeHtml(p.name)+' · '+Number(p.price).toLocaleString()+' RWF</strong><small>'+escapeHtml((menuAdminCategories.find(c=>c.id===p.category_id)||{}).name||'')+' · '+(p.available?'Available':'Hidden')+'</small></div><div class="menu-admin-actions"><button type="button" data-prod-edit="'+escapeHtml(p.id)+'">Edit</button><button type="button" class="delete" data-prod-del="'+escapeHtml(p.id)+'">Delete</button></div></div>').join(''):'<div class="menu-admin-empty">No products yet.</div>';
+          document.querySelectorAll('[data-cat-edit]').forEach(b=>b.onclick=()=>{const c=menuAdminCategories.find(x=>x.id===b.dataset.catEdit);menuCategoryId.value=c.id;menuCategoryName.value=c.name;menuCategoryDescription.value=c.description||'';saveMenuCategory.textContent='Save category';cancelMenuCategory.hidden=false;});
+          document.querySelectorAll('[data-cat-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this category? Products must be moved or deleted first.'))return;try{await apiFetch('/admin/menu/categories/'+encodeURIComponent(b.dataset.catDel),{method:'DELETE'});await renderMenuAdmin();showToast('Category deleted','success')}catch(e){showToast(e.message,'error')}});
+          document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>{const p=menuAdminProducts.find(x=>x.id===b.dataset.prodEdit);menuProductId.value=p.id;menuProductName.value=p.name;menuProductPrice.value=p.price;menuProductCategory.value=p.category_id;menuProductDescription.value=p.description||'';menuProductImage.value=p.image_url||'';menuProductAvailable.checked=p.available!==false;saveMenuProduct.textContent='Save product';cancelMenuProduct.hidden=false;});
+          document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product?'))return;try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodDel),{method:'DELETE'});await renderMenuAdmin();showToast('Product deleted','success')}catch(e){showToast(e.message,'error')}});
+        }
+        function resetMenuCategory(){menuCategoryForm.reset();menuCategoryId.value='';saveMenuCategory.textContent='Add category';cancelMenuCategory.hidden=true}
+        function resetMenuProduct(){menuProductForm.reset();menuProductId.value='';menuProductAvailable.checked=true;saveMenuProduct.textContent='Add product';cancelMenuProduct.hidden=true}
+        menuCategoryForm.addEventListener('submit',async e=>{e.preventDefault();const id=menuCategoryId.value;const body={name:menuCategoryName.value,description:menuCategoryDescription.value};try{await apiFetch('/admin/menu/categories'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuCategory();await renderMenuAdmin();showToast('Category saved','success')}catch(err){showToast(err.message,'error')}});
+        menuProductForm.addEventListener('submit',async e=>{e.preventDefault();const id=menuProductId.value;const body={name:menuProductName.value,price:Number(menuProductPrice.value),category_id:menuProductCategory.value,description:menuProductDescription.value,image_url:menuProductImage.value,available:menuProductAvailable.checked};try{await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuProduct();await renderMenuAdmin();showToast('Product saved','success')}catch(err){showToast(err.message,'error')}});
+        cancelMenuCategory.addEventListener('click',resetMenuCategory);cancelMenuProduct.addEventListener('click',resetMenuProduct);
         // ---- Dashboard ----
         async function renderDashboard() {
             const data = await apiFetch('/analytics/dashboard');
