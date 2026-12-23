@@ -1108,6 +1108,7 @@ body{isolation:isolate}
                 <button class="active" data-tab="tabDashboard">Dashboard</button>
                 <button data-tab="tabServers">Servers</button>
                 <button data-tab="tabMenu">Digital Menu</button>
+                <button data-tab="tabMenuOrders">Menu Orders</button>
                 <button data-tab="tabQuestions">Questions</button>
                 <button data-tab="tabFeedback">Feedback</button>
                 <button data-tab="tabCustomers">Customers</button>
@@ -1156,7 +1157,8 @@ body{isolation:isolate}
             </div>
         </div>
 
-        <div id="tabQuestions" class="tab-content">
+        <div id="tabMenuOrders" class="tab-content"><section class="recent-card avera-menu-admin"><span class="avera-section-kicker">LIVE SERVICE QUEUE</span><h2>Customer carts</h2><p>Orders submitted from the digital menu, assigned to the selected server. Refresh to see new carts.</p><button class="btn-add" type="button" id="refreshMenuOrders">Refresh orders</button><div id="menuOrdersList" class="menu-admin-list" style="margin-top:16px"></div></section></div>
+<div id="tabQuestions" class="tab-content">
             <button class="btn-add" id="addQuestionBtn"><i class="fas fa-plus"></i> Add Question</button>
             <div class="table-wrapper">
                 <table>
@@ -1507,6 +1509,7 @@ body{isolation:isolate}
                 if (tabId === 'tabDashboard') await renderDashboard();
                 else if (tabId === 'tabServers') await renderServers();
                 else if (tabId === 'tabMenu') await renderMenuAdmin();
+                else if (tabId === 'tabMenuOrders') await renderMenuOrders();
                 else if (tabId === 'tabQuestions') await renderQuestions();
                 else if (tabId === 'tabFeedback') await renderFeedback();
                 else if (tabId === 'tabCustomers') await renderCustomers();
@@ -1517,6 +1520,13 @@ body{isolation:isolate}
             }
         }
 
+        async function renderMenuOrders(){
+          const rows=await apiFetch('/admin/menu/orders');
+          const host=document.getElementById('menuOrdersList');
+          host.innerHTML=rows.length?rows.map(o=>'<article class="menu-admin-row" style="align-items:flex-start"><div style="flex:1"><strong>Order #'+escapeHtml(o.id.slice(-6).toUpperCase())+' · '+escapeHtml(o.serverName)+'</strong><small>'+new Date(o.createdAt).toLocaleString()+' · '+escapeHtml(o.status.toUpperCase())+'</small><div style="margin-top:9px">'+o.items.map(x=>'<div>'+escapeHtml(String(x.quantity))+' × '+escapeHtml(x.name)+' — '+Number(x.lineTotal).toLocaleString()+' RWF</div>').join('')+'</div><strong style="margin-top:9px">Total: '+Number(o.totalAmount).toLocaleString()+' RWF</strong></div><div class="menu-admin-actions"><select data-order-status="'+escapeHtml(o.id)+'" aria-label="Order status"><option value="pending" '+(o.status==='pending'?'selected':'')+'>Pending</option><option value="accepted" '+(o.status==='accepted'?'selected':'')+'>Accepted</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>Completed</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>Cancelled</option></select></div></article>').join(''):'<div class="menu-admin-empty">No customer carts have been submitted yet.</div>';
+          host.querySelectorAll('[data-order-status]').forEach(sel=>sel.addEventListener('change',async()=>{try{await apiFetch('/admin/menu/orders/'+encodeURIComponent(sel.dataset.orderStatus),{method:'PATCH',body:JSON.stringify({status:sel.value})});showToast('Order status updated','success')}catch(e){showToast(e.message,'error')}}));
+        }
+        document.getElementById('refreshMenuOrders').addEventListener('click',()=>renderMenuOrders().catch(e=>showToast(e.message,'error')));
         let menuAdminCategories = [], menuAdminProducts = [];
         async function renderMenuAdmin(){
           [menuAdminCategories,menuAdminProducts]=await Promise.all([apiFetch('/admin/menu/categories'),apiFetch('/admin/menu/products')]);

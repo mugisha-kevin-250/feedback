@@ -178,6 +178,7 @@ function initializeFallbackData() {
         servers: [],
         menuCategories: [],
         menuProducts: [],
+        menuOrders: [],
         questions: [
             { id: 'q1', text: 'How would you rate the food?', category: 'Food', type: 'star', options: [], required: true, active: true, display_order: 1, created_at: new Date(), updated_at: new Date() },
             { id: 'q2', text: 'How was the service?', category: 'Service', type: 'star', options: [], required: true, active: true, display_order: 2, created_at: new Date(), updated_at: new Date() },
@@ -2140,6 +2141,70 @@ app.get('/api/admin/storage', authenticateToken, async (req, res) => {
         console.error(err);
         res.status(500).json({ error: 'Failed to get storage info' });
     }
+});
+
+
+// =============================================
+// CUSTOMER MENU CART / ORDER ROUTES
+// =============================================
+app.post('/api/menu/orders', async (req, res) => {
+  try {
+    const serverId=String(req.body.serverId||'').trim();
+    const items=Array.isArray(req.body.items)?req.body.items:[];
+    if(!serverId||!items.length||items.length>50) return res.status(400).json({error:'Choose a server and add at least one item.'});
+    let server=null, normalized=[], total=0;
+    if(isMongoConnected){
+      const db=mongoose.connection.db;
+      server=await db.collection('servers').findOne({_id:new mongoose.Types.ObjectId(serverId),status:'active'});
+      if(!server)return res.status(400).json({error:'Please choose an available server.'});
+      for(const item of items){
+        const id=String(item.productId||'');
+        if(!mongoose.Types.ObjectId.isValid(id))return res.status(400).json({error:'Invalid menu item.'});
+        const p=await db.collection('menu_products').findOne({_id:new mongoose.Types.ObjectId(id),available:{$ne:false}});
+        if(!p)return res.status(400).json({error:'One of the selected products is no longer available.'});
+        const qty=Math.max(1,Math.min(99,Math.floor(Number(item.quantity)||1)));
+        normalized.push({product_id:p._id,name:p.name,unit_price:Number(p.price),quantity:qty,line_total:Number(p.price)*qty});
+        total+=Number(p.price)*qty;
+      }
+      const doc={server_id:server._id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',status:'pending',source:'digital_menu',created_at:new Date(),updated_at:new Date()};
+      const result=await db.collection('menu_orders').insertOne(doc);
+      return res.status(201).json({success:true,orderId:String(result.insertedId),totalAmount:total,serverName:server.name});
+    } else {
+      server=(fallbackData.servers||[]).find(x=>String(x.id)===serverId&&x.status==='active');
+      if(!server)return res.status(400).json({error:'Please choose an available server.'});
+      for(const item of items){
+        const p=(fallbackData.menuProducts||[]).find(x=>String(x.id)===String(item.productId)&&x.available!==false);
+        if(!p)return res.status(400).json({error:'One of the selected products is no longer available.'});
+        const qty=Math.max(1,Math.min(99,Math.floor(Number(item.quantity)||1)));
+        normalized.push({product_id:p.id,name:p.name,unit_price:Number(p.price),quantity:qty,line_total:Number(p.price)*qty});total+=Number(p.price)*qty;
+      }
+      const doc={id:generateId(),server_id:server.id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',status:'pending',source:'digital_menu',created_at:new Date().toISOString()};
+      fallbackData.menuOrders||=[];fallbackData.menuOrders.push(doc);saveFallbackDataToFile();
+      return res.status(201).json({success:true,orderId:doc.id,totalAmount:total,serverName:server.name});
+    }
+  } catch(e){console.error('Menu order creation failed:',e);res.status(500).json({error:'Could not send this cart to the server. Please try again.'});}
+});
+app.get('/api/admin/menu/orders', authenticateToken, async (req,res)=>{
+  try{
+    let rows=[];
+    if(isMongoConnected) rows=await mongoose.connection.db.collection('menu_orders').find({}).sort({created_at:-1}).limit(200).toArray();
+    else rows=(fallbackData.menuOrders||[]).slice().reverse().slice(0,200);
+    res.json(rows.map(o=>({id:String(o._id||o.id),serverName:o.server_name||'',items:(o.items||[]).map(x=>({name:x.name,quantity:x.quantity,unitPrice:x.unit_price,lineTotal:x.line_total})),totalAmount:Number(o.total_amount||0),status:o.status||'pending',createdAt:o.created_at})));
+  }catch(e){console.error(e);res.status(500).json({error:'Failed to load menu orders'});}
+});
+app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
+  const status=String(req.body.status||'');
+  if(!['pending','accepted','completed','cancelled'].includes(status))return res.status(400).json({error:'Invalid order status.'});
+  try{
+    if(isMongoConnected){
+      const id=req.params.id;if(!mongoose.Types.ObjectId.isValid(id))return res.status(404).json({error:'Order not found.'});
+      const r=await mongoose.connection.db.collection('menu_orders').updateOne({_id:new mongoose.Types.ObjectId(id)},{$set:{status,updated_at:new Date()}});
+      if(!r.matchedCount)return res.status(404).json({error:'Order not found.'});
+    }else{
+      const o=(fallbackData.menuOrders||[]).find(x=>String(x.id)===req.params.id);if(!o)return res.status(404).json({error:'Order not found.'});o.status=status;saveFallbackDataToFile();
+    }
+    res.json({success:true,status});
+  }catch(e){console.error(e);res.status(500).json({error:'Failed to update order.'});}
 });
 
 // Avera digital menu API. Public reads; admin-only writes.
