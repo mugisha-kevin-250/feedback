@@ -1076,7 +1076,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 .avera-contact-brand small,.avera-form-brand small{font:700 .48rem Arial,sans-serif;letter-spacing:.3em;color:#d9bb73}
 .avera-contact-story h1{margin:0 0 10px;color:#fff;font:700 clamp(2.4rem,4.5vw,3.8rem)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.04em}
 .avera-contact-story h2{margin:0 0 4px;color:#fff;font:700 clamp(1.1rem,2vw,1.45rem)/1.2 Georgia,serif}
-.avera-contact-story>p{max-width:410px;margin:0;color:#fff;font:500 .9rem/1.35 Arial,sans-serif;text-shadow:0 1px 4px #0008}
+.avera-contact-story>p{max-width:410px;margin:0 0 26px;color:#fff;font:500 .9rem/1.35 Arial,sans-serif;text-shadow:0 1px 4px #0008}
 .avera-contact-visual{position:relative;isolation:isolate;width:min(100%,560px);height:300px;margin:4px 0 -10px;overflow:visible;border-radius:0;background:transparent;pointer-events:none;user-select:none}
 .avera-contact-visual:after{content:"";position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(0deg,rgba(4,20,12,.16),transparent);z-index:1;pointer-events:none}
 .avera-contact-visual>img{position:absolute;left:2%;bottom:-2px;display:block;width:auto;height:112%;max-width:72%;object-fit:contain;object-position:left bottom;opacity:1;filter:url(#avera-remove-checker);pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -1107,8 +1107,6 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 
 </head>
 <body>
-<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden"><filter id="avera-remove-checker" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.68 -2.29 -0.23 0 2.5"/></filter></svg>
-
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
 
     <div id="confirmModal" class="confirm-modal-overlay">
@@ -1181,12 +1179,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
                 <h1 id="contactTitle">Contact Info</h1>
                 <h2>About your visit</h2>
                 <p>Share your contact details so Avera can understand your visit. Email updates are optional and you can subscribe after submitting feedback.</p>
-                <div class="avera-contact-visual" role="img" aria-label="A restaurant guest using a phone to share feedback">
-                    <img src="https://framerusercontent.com/images/s3qfPgVDoyGJJuBW4TySsInFiFY.png" alt="A customer at a restaurant using a smartphone to share feedback" loading="eager" decoding="async" draggable="false">
-                    <div class="avera-robot-note"><i class="fas fa-robot" aria-hidden="true"></i><span><strong>Avera Guest Assistant</strong><small>Feedback sent!</small></span></div>
-                    <div class="avera-experience-tag"><i class="fas fa-star" aria-hidden="true"></i> Great experience!</div>
                 </div>
-            </div>
             <form class="avera-contact-form" id="averaContactForm" novalidate>
                 <div class="avera-form-brand"><img src="/avera.png" alt=""><span>AVERA<small>RESTAURANT</small></span></div>
                 <div class="avera-contact-field">
