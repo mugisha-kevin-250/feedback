@@ -981,6 +981,12 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
 @media(max-width:700px){body{padding:10px}.tablet-container{border-radius:23px;padding:18px 16px 24px}.welcome-screen h1{font-size:clamp(1.8rem,7vw,2.5rem)}.welcome-screen p{font-size:1.05rem}.btn-primary,.btn-submit{width:100%;min-width:0;justify-content:center;font-size:1.12rem;padding:15px 22px}.server-btn{min-width:calc((100% - 16px)/2);max-width:calc((100% - 16px)/2);flex-basis:calc((100% - 16px)/2)}.question-item{padding:18px 16px}.question-text{font-size:1.2rem}.star-btn{font-size:2.8rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="avera-moving-dots-style">
+#avera-particle-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
+body{isolation:isolate}
+body>*:not(#avera-particle-canvas){position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#avera-particle-canvas{display:none}}
+</style>
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1975,5 +1981,49 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
             } catch (error) { console.warn('Decorative Three.js scene unavailable; CSS background remains active.',error); }
         })();
     </script>
+<script id="avera-moving-dots-script">
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(document.getElementById('avera-particle-canvas'))return;
+  const canvas=document.createElement('canvas');
+  canvas.id='avera-particle-canvas';canvas.setAttribute('aria-hidden','true');
+  document.body.insertBefore(canvas,document.body.firstChild);
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+  let w=0,h=0,dpr=1,particles=[],raf=0,last=0;
+  const palette=['rgba(36,91,69,.30)','rgba(201,111,69,.26)','rgba(214,168,75,.34)'];
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.5);w=window.innerWidth;h=window.innerHeight;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.min(w<640?34:68,Math.max(22,Math.floor(w*h/19000)));
+    particles=Array.from({length:count},()=>({
+      x:Math.random()*w,y:Math.random()*h,
+      vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,
+      r:Math.random()*1.65+.75,
+      color:palette[Math.floor(Math.random()*palette.length)],
+      phase:Math.random()*Math.PI*2
+    }));
+  }
+  function draw(t){
+    if(document.hidden){raf=0;return}
+    const dt=Math.min((t-last||16)/16,2);last=t;
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.phase+=.012*dt;
+      if(p.x<-8)p.x=w+8;if(p.x>w+8)p.x=-8;
+      if(p.y<-8)p.y=h+8;if(p.y>h+8)p.y=-8;
+      const pulse=.82+Math.sin(p.phase)*.18;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r*pulse,0,Math.PI*2);
+      ctx.fillStyle=p.color;ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  function start(){if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(draw)}}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  resize();start();
+  window.addEventListener('resize',resize,{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+})();
+</script>
 </body>
 </html>
