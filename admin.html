@@ -1615,10 +1615,10 @@ body{isolation:isolate}
         const starterCatalogueButton = document.getElementById('importStarterCatalogueBtn');
         const starterCatalogueStatus = document.getElementById('starterCatalogueImportStatus');
         starterCatalogueButton.addEventListener('click', async () => {
-          if (!confirm('Import the starter restaurant catalogue? Existing products will be kept. Products without a qualifying unique image will be skipped and will not appear in any category.')) return;
+          if (!confirm('Import the starter restaurant catalogue? Existing products will be kept. Products without a unique product image will be skipped and will not appear in any category.')) return;
           starterCatalogueButton.disabled = true;
-          starterCatalogueButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding and checking Full HD photos…';
-          starterCatalogueStatus.textContent = 'Searching for qualifying product photos. This may take a few minutes. Please keep this page open.';
+          starterCatalogueButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding unique product photos…';
+          starterCatalogueStatus.textContent = 'Searching for matching product photos. This may take a few minutes. Please keep this page open.';
           try {
             const result = await apiFetch('/admin/menu/import-starter-catalogue', {method:'POST',body:JSON.stringify({})});
             await renderMenuAdmin();
