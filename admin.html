@@ -1485,6 +1485,12 @@ body{isolation:isolate}
                     renderTab(this.dataset.tab);
                 });
             });
+            document.querySelectorAll('.avera-quick-actions button[data-tab], .avera-text-action[data-tab]').forEach(action => {
+                action.addEventListener('click', () => {
+                    const target = document.querySelector('#adminTabs button[data-tab="' + action.dataset.tab + '"]');
+                    if (target) target.click();
+                });
+            });
         }
 
         async function renderTab(tabId) {
