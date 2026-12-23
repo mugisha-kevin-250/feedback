@@ -702,7 +702,102 @@
                 max-height: 480px;
             }
         }
-    </style>
+    
+        /* Avera modern restaurant dashboard refresh */
+        :root {
+            --primary: #1d5945;
+            --primary-dark: #123f32;
+            --primary-light: #d58a62;
+            --gray-50: #fffaf3;
+            --gray-100: #f6f0e7;
+            --gray-200: #e9dfd1;
+            --gray-300: #d8c9b7;
+            --gray-400: #b9aa98;
+            --gray-500: #8c8174;
+            --gray-600: #6e665c;
+            --gray-700: #49443d;
+            --gray-800: #292c27;
+            --gray-900: #19221d;
+            --shadow-lg: 0 22px 60px rgba(29, 54, 42, .16);
+        }
+        body {
+            position: relative;
+            isolation: isolate;
+            overflow-x: hidden;
+            padding: clamp(12px, 2.5vw, 32px);
+            background:
+              radial-gradient(ellipse at 12% 4%, rgba(214,154,91,.20), transparent 34%),
+              radial-gradient(ellipse at 92% 88%, rgba(29,89,69,.14), transparent 38%),
+              linear-gradient(145deg,#fffaf3 0%,#f1e8dc 52%,#f7f3eb 100%);
+            color: #242b25;
+        }
+        #averaThreeScene {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; opacity: .68;
+        }
+        .admin-page { max-width: 1480px; gap: clamp(18px,2.4vw,34px); align-items: stretch; }
+        .admin-sidebar {
+            width: 258px; padding: 20px; border: 1px solid rgba(255,255,255,.82);
+            border-radius: 24px; background: rgba(255,252,246,.84);
+            box-shadow: 0 18px 55px rgba(50,54,43,.09);
+            backdrop-filter: blur(18px); top: 18px; max-height: calc(100vh - 36px);
+            overflow-y: auto;
+        }
+        .admin-sidebar .page-header { display:grid; gap:16px; margin-bottom:22px; }
+        .admin-sidebar .page-header h1 { font-size:1.55rem; letter-spacing:-.04em; }
+        .admin-sidebar .logout-btn { margin:0; border:1px solid #dfd5c8; background:#f4eee5; color:#3b4b40; }
+        .admin-sidebar .tabs { gap:7px; }
+        .admin-sidebar .tabs button {
+            padding:12px 14px; border:1px solid transparent; border-radius:13px;
+            background:transparent; color:#686c62; font-size:.91rem; font-weight:650;
+        }
+        .admin-sidebar .tabs button:hover { background:#f2eadf; color:#234b3a; }
+        .admin-sidebar .tabs button.active {
+            background:linear-gradient(120deg,#1d5945,#2c7658); color:#fff;
+            border-color:transparent; box-shadow:0 8px 20px rgba(29,89,69,.2);
+        }
+        .admin-main { min-width:0; padding:clamp(14px,2.3vw,30px); border:1px solid rgba(255,255,255,.8);
+            border-radius:26px; background:rgba(255,252,247,.88); box-shadow:0 20px 65px rgba(48,54,43,.10);
+            backdrop-filter:blur(16px); }
+        .stats-grid { gap:14px; }
+        .stat-item,.recent-card,.table-wrapper {
+            border:1px solid #eee4d7; border-radius:18px; background:rgba(255,255,255,.92);
+            box-shadow:0 8px 24px rgba(57,50,39,.045);
+        }
+        .stat-item { padding:22px 18px; text-align:left; position:relative; overflow:hidden; }
+        .stat-item:after { content:""; position:absolute; width:72px; height:72px; right:-24px; top:-24px;
+            border-radius:50%; background:rgba(213,138,98,.12); }
+        .stat-item strong { color:#77766b; font-size:.76rem; }
+        .stat-item .value { color:#1d5945; font-size:clamp(1.65rem,2.4vw,2.25rem); letter-spacing:-.04em; }
+        .recent-card { padding:clamp(16px,2vw,24px); }
+        .recent-card h3 { color:#263c30; font-size:1.15rem; }
+        .table-wrapper { overflow-x:auto; }
+        table { min-width:620px; }
+        th { background:#f6f0e7; color:#526254; }
+        th,td { border-bottom-color:#efe7dc; padding:14px 16px; }
+        .btn-add,.btn-sm { background:linear-gradient(120deg,#1d5945,#2c7658); }
+        .btn-add:hover,.btn-sm:hover { background:#123f32; }
+        .badge { background:#edf3e9; color:#1d5945; }
+        input,textarea,select { accent-color:#1d5945; }
+        .toast-success { background:#1d5945; }
+        .confirm-modal { border:1px solid #eee4d7; }
+        .chatbot-fab,.chatbot-header { background:linear-gradient(135deg,#1d5945,#c47754); }
+        @media(max-width:768px) {
+            .admin-sidebar { max-height:none; padding:15px; border-radius:18px; }
+            .admin-sidebar .page-header { display:flex; flex-direction:row; justify-content:space-between; }
+            .admin-main { width:100%; padding:14px; border-radius:18px; }
+            .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+        @media(max-width:440px) {
+            .stats-grid { grid-template-columns:1fr 1fr; gap:9px; }
+            .stat-item { padding:15px 12px; }
+            .stat-item .value { font-size:1.45rem; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+            #averaThreeScene { display:none; }
+        }
+</style>
     <style>
         #loginOverlay {
             position: fixed;
@@ -888,6 +983,7 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
 </style>
 </head>
 <body>
+    <canvas id="averaThreeScene" aria-hidden="true"></canvas>
     <div id="loginOverlay">
         <div class="login-card">
             <div class="login-logo"><img src="/avera.png" alt="Avera" style="width: 64px; height: 64px; object-fit: contain;" onerror="this.parentElement.textContent='A'"></div>
@@ -927,14 +1023,7 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
                 <button data-tab="tabReports">Reports</button>
             </div>
             
-            <div id="storageIndicator" style="margin-top: 16px; padding: 12px; background: white; border-radius: 12px; border: 1px solid var(--gray-200);">
-                <div style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); margin-bottom: 8px;">MongoDB Storage</div>
-                <div id="storageText" style="font-size: 0.85rem; color: var(--gray-700);">Loading...</div>
-                <div style="width: 100%; height: 8px; background: var(--gray-100); border-radius: 4px; margin-top: 8px; overflow: hidden;">
-                    <div id="storageBar" style="width: 0%; height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.3s;"></div>
-                </div>
-            </div>
-            
+
         </aside>
         <main class="admin-main">
             <!-- Tab Content -->
@@ -1115,8 +1204,6 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
         function showAdmin() {
             document.getElementById('loginOverlay').classList.add('hidden');
             document.getElementById('adminPage').style.display = 'flex';
-            loadStorageInfo();
-            setInterval(loadStorageInfo, 30000);
         }
 
         async function login() {
@@ -1183,23 +1270,6 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
         document.getElementById('logoutBtn').addEventListener('click', () => {
             logout();
         });
-
-        async function loadStorageInfo() {
-            if (!localStorage.getItem('serveRateToken')) return;
-            try {
-                const data = await apiFetch('/admin/storage', { logoutOn401: false });
-                if (data.connected === false) {
-                    document.getElementById('storageText').textContent = data.message || 'Not connected to MongoDB';
-                    document.getElementById('storageBar').style.width = '0%';
-                    return;
-                }
-                document.getElementById('storageText').textContent = `Used: ${data.dataSize} MB | Objects: ${data.objects}`;
-                const percentage = Math.min((parseFloat(data.dataSize) / 500) * 100, 100);
-                document.getElementById('storageBar').style.width = percentage + '%';
-            } catch (err) {
-                document.getElementById('storageText').textContent = 'Failed to load storage info';
-            }
-        }
 
         checkAuth();
 
@@ -1863,6 +1933,47 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
         }
 
         initChatbot();
+    </script>
+
+    <script type="module">
+        // Lightweight Three.js ambient scene; all dashboard behavior remains vanilla JS.
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+        (() => {
+            const canvas = document.getElementById('averaThreeScene');
+            if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            try {
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(48, 1, .1, 100);
+                camera.position.z = 24;
+                const points = [];
+                for (let i=0;i<105;i++) {
+                    points.push((Math.random()-.5)*38,(Math.random()-.5)*24,(Math.random()-.5)*12);
+                }
+                const geometry = new THREE.BufferGeometry();
+                geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+                const material = new THREE.PointsMaterial({ color:0x9baf91,size:.075,transparent:true,opacity:.7 });
+                const cloud = new THREE.Points(geometry,material);
+                scene.add(cloud);
+                const rings = new THREE.Group();
+                [5.8,7.2,8.6].forEach((radius,index)=>{
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(radius,.012,4,120),
+                        new THREE.MeshBasicMaterial({color:index===1?0xc47754:0x8aa38b,transparent:true,opacity:.18})
+                    );
+                    ring.rotation.set(.8+index*.15,.35+index*.2,index*.4);
+                    rings.add(ring);
+                });
+                rings.position.set(13,-7,-5); scene.add(rings);
+                let frame=0,raf=0;
+                const resize=()=>{const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+                resize(); window.addEventListener('resize',resize,{passive:true});
+                const animate=()=>{raf=requestAnimationFrame(animate);frame+=.003;cloud.rotation.y=frame*.16;cloud.rotation.x=Math.sin(frame)*.035;rings.rotation.z=frame*.12;renderer.render(scene,camera);};
+                animate();
+                document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else animate();});
+            } catch (error) { console.warn('Decorative Three.js scene unavailable; CSS background remains active.',error); }
+        })();
     </script>
 </body>
 </html>
