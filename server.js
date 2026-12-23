@@ -1262,6 +1262,31 @@ app.get('/api/feedback', authenticateToken, async (req, res) => {
     }
 });
 
+// Delete one feedback record and its answer rows (administrator-authenticated).
+app.delete('/api/feedback/:id', authenticateToken, async (req, res) => {
+    const id = String(req.params.id || '');
+    try {
+        if (isMongoConnected) {
+            if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ error: 'Invalid feedback ID' });
+            const db = mongoose.connection.db;
+            const feedbackId = new mongoose.Types.ObjectId(id);
+            const deleted = await db.collection('feedback').deleteOne({ _id: feedbackId });
+            if (!deleted.deletedCount) return res.status(404).json({ error: 'Feedback not found' });
+            await db.collection('feedbackanswers').deleteMany({ feedback_id: feedbackId });
+        } else {
+            const index = fallbackData.feedback.findIndex(item => String(item.id) === id);
+            if (index < 0) return res.status(404).json({ error: 'Feedback not found' });
+            fallbackData.feedback.splice(index, 1);
+            fallbackData.feedbackAnswers = fallbackData.feedbackAnswers.filter(item => String(item.feedback_id) !== id);
+            saveFallbackDataToFile();
+        }
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Feedback deletion error:', err);
+        res.status(500).json({ error: 'Failed to delete feedback' });
+    }
+});
+
 // Get single feedback
 app.get('/api/feedback/:id', authenticateToken, async (req, res) => {
     const id = req.params.id;
@@ -1354,22 +1379,23 @@ app.get('/api/feedback/:id', authenticateToken, async (req, res) => {
 
 // Submit customer contact info (public)
 app.post('/api/customers', [
-    body('name').notEmpty().withMessage('Name is required'),
-    body('email').isEmail().withMessage('Valid email is required'),
-    body('phone').notEmpty().withMessage('Phone number is required'),
+    body('name').trim().notEmpty().withMessage('Name is required'),
+    body('email').optional({ checkFalsy: true }).isEmail().withMessage('Enter a valid email or leave it blank'),
+    body('phone').trim().notEmpty().withMessage('Phone number is required'),
 ], async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         return res.status(400).json({ error: errors.array()[0].msg });
     }
 
-    const { name, email, phone, marketingConsent = false } = req.body;
+    const { name, phone, marketingConsent = false } = req.body;
+    const normalizedEmail = String(req.body.email || '').trim().toLowerCase();
 
     try {
         const customer = {
             id: 'cust_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
             name: name.trim(),
-            email: email.trim().toLowerCase(),
+            email: normalizedEmail,
             phone: phone.trim(),
             marketing_consent: marketingConsent === true,
             marketing_consent_at: marketingConsent === true ? new Date() : null,
@@ -1379,7 +1405,7 @@ app.post('/api/customers', [
 
         if (isMongoConnected) {
             const db = mongoose.connection.db;
-            const existing = await db.collection('customers').findOne({ email: customer.email });
+            const existing = customer.email ? await db.collection('customers').findOne({ email: customer.email }) : null;
             if (existing) {
                 const updates = { name: customer.name, phone: customer.phone, updated_at: new Date() };
                 if (marketingConsent === true) {
@@ -1398,7 +1424,7 @@ app.post('/api/customers', [
                 customer.id = result.insertedId;
             }
         } else {
-            const existing = fallbackData.customers.find(c => String(c.email || '').toLowerCase() === customer.email);
+            const existing = customer.email ? fallbackData.customers.find(c => String(c.email || '').toLowerCase() === customer.email) : null;
             if (existing) {
                 existing.name = customer.name;
                 existing.phone = customer.phone;
@@ -1505,6 +1531,27 @@ app.get('/api/customers', authenticateToken, async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to load customers' });
+    }
+});
+
+// Delete one customer contact record (administrator-authenticated).
+app.delete('/api/customers/:id', authenticateToken, async (req, res) => {
+    const id = String(req.params.id || '');
+    try {
+        if (isMongoConnected) {
+            if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ error: 'Invalid customer ID' });
+            const result = await mongoose.connection.db.collection('customers').deleteOne({ _id: new mongoose.Types.ObjectId(id) });
+            if (!result.deletedCount) return res.status(404).json({ error: 'Customer not found' });
+        } else {
+            const index = fallbackData.customers.findIndex(customer => String(customer.id || customer._id) === id);
+            if (index < 0) return res.status(404).json({ error: 'Customer not found' });
+            fallbackData.customers.splice(index, 1);
+            saveFallbackDataToFile();
+        }
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Customer deletion error:', err);
+        res.status(500).json({ error: 'Failed to delete customer information' });
     }
 });
 
