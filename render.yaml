@@ -14,10 +14,14 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
-      - key: RESEND_API_KEY
+      - key: MAILJET_API_KEY
         sync: false
-      - key: EMAIL_FROM
+      - key: MAILJET_API_SECRET
         sync: false
+      - key: MAILJET_FROM_EMAIL
+        sync: false
+      - key: MAILJET_FROM_NAME
+        value: Avera
       - key: FRONTEND_URL
         sync: false
       - key: API_BASE_URL
