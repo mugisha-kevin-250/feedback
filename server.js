@@ -10,6 +10,7 @@ const { body, validationResult, param, query } = require('express-validator');
 const rateLimit = require('express-rate-limit');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
+const crypto = require('crypto');
 const stream = require('stream');
 
 const app = express();
@@ -2153,6 +2154,7 @@ app.post('/api/menu/orders', async (req, res) => {
     const items=Array.isArray(req.body.items)?req.body.items:[];
     if(!serverId||!items.length||items.length>50) return res.status(400).json({error:'Choose a server and add at least one item.'});
     let server=null, normalized=[], total=0;
+    const publicToken=crypto.randomBytes(24).toString('hex');
     if(isMongoConnected){
       const db=mongoose.connection.db;
       server=await db.collection('servers').findOne({_id:new mongoose.Types.ObjectId(serverId),status:'active'});
@@ -2166,9 +2168,10 @@ app.post('/api/menu/orders', async (req, res) => {
         normalized.push({product_id:p._id,name:p.name,unit_price:Number(p.price),quantity:qty,line_total:Number(p.price)*qty});
         total+=Number(p.price)*qty;
       }
-      const doc={server_id:server._id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',status:'pending',source:'digital_menu',created_at:new Date(),updated_at:new Date()};
+      const doc={server_id:server._id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:new Date(),updated_at:new Date()};
       const result=await db.collection('menu_orders').insertOne(doc);
-      return res.status(201).json({success:true,orderId:String(result.insertedId),totalAmount:total,serverName:server.name});
+      const orderUrl=`https://${req.get('host')}/order.html?token=${publicToken}`;
+      return res.status(201).json({success:true,orderId:String(result.insertedId),totalAmount:total,serverName:server.name,orderUrl});
     } else {
       server=(fallbackData.servers||[]).find(x=>String(x.id)===serverId&&x.status==='active');
       if(!server)return res.status(400).json({error:'Please choose an available server.'});
@@ -2178,11 +2181,24 @@ app.post('/api/menu/orders', async (req, res) => {
         const qty=Math.max(1,Math.min(99,Math.floor(Number(item.quantity)||1)));
         normalized.push({product_id:p.id,name:p.name,unit_price:Number(p.price),quantity:qty,line_total:Number(p.price)*qty});total+=Number(p.price)*qty;
       }
-      const doc={id:generateId(),server_id:server.id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',status:'pending',source:'digital_menu',created_at:new Date().toISOString()};
+      const doc={id:generateId(),server_id:server.id,server_name:server.name,items:normalized,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:new Date().toISOString()};
       fallbackData.menuOrders||=[];fallbackData.menuOrders.push(doc);saveFallbackDataToFile();
-      return res.status(201).json({success:true,orderId:doc.id,totalAmount:total,serverName:server.name});
+      const orderUrl=`https://${req.get('host')}/order.html?token=${publicToken}`;
+      return res.status(201).json({success:true,orderId:doc.id,totalAmount:total,serverName:server.name,orderUrl});
     }
   } catch(e){console.error('Menu order creation failed:',e);res.status(500).json({error:'Could not send this cart to the server. Please try again.'});}
+});
+app.get('/api/menu/orders/public/:token', async (req,res)=>{
+  try{
+    const token=String(req.params.token||'');
+    if(!/^[a-f0-9]{48}$/.test(token))return res.status(404).json({error:'Order not found.'});
+    let order=null;
+    if(isMongoConnected) order=await mongoose.connection.db.collection('menu_orders').findOne({public_token:token});
+    else order=(fallbackData.menuOrders||[]).find(x=>x.public_token===token);
+    if(!order)return res.status(404).json({error:'This order link is invalid or expired.'});
+    res.set('Cache-Control','no-store');
+    res.json({serverName:order.server_name||'',items:(order.items||[]).map(x=>({name:x.name,quantity:Number(x.quantity||0),unitPrice:Number(x.unit_price||0),lineTotal:Number(x.line_total||0)})),totalAmount:Number(order.total_amount||0),currency:'RWF',status:order.status||'pending',createdAt:order.created_at});
+  }catch(e){console.error('Public order view failed:',e);res.status(500).json({error:'Could not load this order.'});}
 });
 app.get('/api/admin/menu/orders', authenticateToken, async (req,res)=>{
   try{
