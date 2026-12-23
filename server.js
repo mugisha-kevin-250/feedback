@@ -2284,31 +2284,34 @@ app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)
 // Idempotently populate the live menu with the complete Avera starter catalogue.
  // Existing products are preserved; only missing catalogue entries are inserted.
 async function findAveraProductImage(product, usedImageUrls = new Set()) {
+  // Commons often has useful food photographs below Full-HD resolution.
+  // Requiring 1000x650 excluded most legitimate images and left the menu nearly empty.
+  const cleanName = String(product.name || '').replace(/[()]/g,' ').trim();
   const queries = [
-    '"' + product.name + '" food',
-    product.name + ' food',
-    product.name + ' drink beverage',
-    product.name + ' ' + product.category
+    cleanName + ' filetype:bitmap',
+    cleanName + ' ' + String(product.category || '') + ' filetype:bitmap',
+    cleanName + ' dish food filetype:bitmap'
   ];
   for (const searchTerm of queries) {
     const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
     endpoint.search = new URLSearchParams({
       action:'query', generator:'search', gsrsearch:searchTerm,
-      gsrnamespace:'6', gsrlimit:'50', prop:'imageinfo',
-      iiprop:'url|size', iiurlwidth:'2000', format:'json', origin:'*'
+      gsrnamespace:'6', gsrlimit:'30', prop:'imageinfo',
+      iiprop:'url|size|mime', iiurlwidth:'1200',
+      format:'json', formatversion:'2', origin:'*'
     }).toString();
     try {
       const response = await fetch(endpoint, {
-        headers:{'User-Agent':'AveraRestaurantMenu/1.0 (unique menu image selection)'},
-        signal:AbortSignal.timeout(15000)
+        headers:{'User-Agent':'AveraRestaurantMenu/1.1 (menu image search; contact: support@avera.example)','Accept':'application/json'},
+        signal:AbortSignal.timeout(12000)
       });
       if (!response.ok) continue;
       const data = await response.json();
-      const pages = Object.values(data.query?.pages || {});
+      const pages = Array.isArray(data.query?.pages) ? data.query.pages : Object.values(data.query?.pages || {});
       const candidates = pages
         .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
         .map(page => page.imageinfo?.[0])
-        .filter(info => info && info.width >= 1000 && info.height >= 650)
+        .filter(info => info && Number(info.width) >= 400 && Number(info.height) >= 250 && (!info.mime || /^image\/(jpeg|png|webp)$/i.test(info.mime)))
         .map(info => info.thumburl || info.url)
         .filter(url => url && /^https:\/\//i.test(url) && !usedImageUrls.has(url));
       if (candidates.length) return candidates[0];
@@ -2397,7 +2400,7 @@ async function seedAveraMenuCatalogue() {
 app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
   try {
     const result = await seedAveraMenuCatalogue();
-    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refreshed: '+result.inserted+' products added; '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products skipped or hidden because no qualifying image was found.'});
+    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refresh complete: '+result.inserted+' products added; '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products skipped or hidden because no suitable image was found.'});
   } catch (error) {
     console.error('Starter catalogue import failed:',error);
     res.status(500).json({error:'Could not save the starter catalogue to the database.'});
