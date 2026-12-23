@@ -918,10 +918,11 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <style id="avera-moving-dots-style">
-#avera-particle-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
+/* Decorative canvases are fixed overlays, never flex/grid layout children. */
 body{isolation:isolate}
-body>*:not(#avera-particle-canvas){position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){#avera-particle-canvas{display:none}}
+#avera-particle-canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;display:block;z-index:-1!important;pointer-events:none!important;opacity:.62}
+#averaThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:-1!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){#avera-particle-canvas,#averaThreeScene{display:none!important}}
 </style>
 </head>
 <body>
