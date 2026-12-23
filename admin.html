@@ -1623,7 +1623,7 @@ body{isolation:isolate}
             const result = await apiFetch('/admin/menu/import-starter-catalogue', {method:'POST',body:JSON.stringify({})});
             await renderMenuAdmin();
             starterCatalogueStatus.textContent = result.message + ' Skipped: ' + result.skipped + '.';
-            showToast(result.inserted + ' Full HD products imported', 'success');
+            showToast(result.inserted + ' products with images added', 'success');
           } catch (error) {
             starterCatalogueStatus.textContent = error.message || 'Catalogue import failed. Please try again.';
             showToast(starterCatalogueStatus.textContent, 'error');
