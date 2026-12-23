@@ -398,6 +398,53 @@ app.get('/api/auth/verify', authenticateToken, (req, res) => {
     res.json({ valid: true, user: req.user });
 });
 
+// Change administrator email and/or password. Current password is always required.
+app.put('/api/auth/credentials', authenticateToken, [
+    body('currentPassword').notEmpty().withMessage('Current password is required'),
+    body('newEmail').optional({ checkFalsy: true }).isEmail().withMessage('Enter a valid new email'),
+    body('newPassword').optional({ checkFalsy: true }).isLength({ min: 10 }).withMessage('New password must be at least 10 characters')
+], async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ error: errors.array()[0].msg });
+    const { currentPassword, newEmail, newPassword } = req.body;
+    if (!newEmail && !newPassword) return res.status(400).json({ error: 'Enter a new email or password.' });
+    try {
+        let manager = null;
+        if (isMongoConnected) {
+            const db = mongoose.connection.db;
+            const query = mongoose.Types.ObjectId.isValid(req.user.id) ? { _id: new mongoose.Types.ObjectId(req.user.id) } : { email: req.user.email };
+            manager = await db.collection('managers').findOne(query);
+            if (!manager) return res.status(404).json({ error: 'Administrator account not found.' });
+            if (!(await bcrypt.compare(currentPassword, manager.password_hash))) return res.status(401).json({ error: 'Current password is incorrect.' });
+            const updates = { updated_at: new Date() };
+            if (newEmail) {
+                const normalized = String(newEmail).trim().toLowerCase();
+                const duplicate = await db.collection('managers').findOne({ email: normalized, _id: { $ne: manager._id } });
+                if (duplicate) return res.status(409).json({ error: 'That email is already used by another administrator.' });
+                updates.email = normalized;
+            }
+            if (newPassword) updates.password_hash = await bcrypt.hash(newPassword, 12);
+            await db.collection('managers').updateOne({ _id: manager._id }, { $set: updates });
+            manager = { ...manager, ...updates };
+        } else if (process.env.NODE_ENV !== 'production' && fallbackData) {
+            manager = fallbackData.managers.find(m => String(m.id || m._id) === String(req.user.id) || m.email === req.user.email);
+            if (!manager || !(await bcrypt.compare(currentPassword, manager.password_hash))) return res.status(401).json({ error: 'Current password is incorrect.' });
+            if (newEmail) {
+                const normalized = String(newEmail).trim().toLowerCase();
+                if (fallbackData.managers.some(m => m !== manager && m.email === normalized)) return res.status(409).json({ error: 'That email is already used by another administrator.' });
+                manager.email = normalized;
+            }
+            if (newPassword) manager.password_hash = await bcrypt.hash(newPassword, 12);
+            manager.updated_at = new Date(); saveFallbackDataToFile();
+        } else return res.status(503).json({ error: 'Database unavailable. No changes were saved.' });
+        const token = jwt.sign({ id: manager.id || manager._id?.toString(), email: manager.email, name: manager.name }, JWT_SECRET, { expiresIn: JWT_EXPIRY });
+        res.json({ success: true, token, user: { id: manager.id || manager._id, name: manager.name, email: manager.email } });
+    } catch (err) {
+        console.error('Credential update error:', err);
+        res.status(500).json({ error: 'Failed to update administrator credentials.' });
+    }
+});
+
 // Authentication middleware
 function authenticateToken(req, res, next) {
     const authHeader = req.headers.authorization;
@@ -1377,6 +1424,31 @@ app.post('/api/customers', [
     }
 });
 
+// Customer subscription is explicit and can be withdrawn through the email unsubscribe link.
+app.post('/api/customers/subscribe', [
+    body('email').isEmail().withMessage('A valid email is required')
+], async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ error: errors.array()[0].msg });
+    const email = String(req.body.email).trim().toLowerCase();
+    try {
+        if (isMongoConnected) {
+            const result = await mongoose.connection.db.collection('customers').updateOne(
+                { email }, { $set: { marketing_consent: true, marketing_consent_at: new Date(), unsubscribed_at: null, updated_at: new Date() } }
+            );
+            if (!result.matchedCount) return res.status(404).json({ error: 'Customer record not found. Please submit your contact details first.' });
+        } else if (process.env.NODE_ENV !== 'production' && fallbackData) {
+            const customer = fallbackData.customers.find(c => String(c.email || '').toLowerCase() === email);
+            if (!customer) return res.status(404).json({ error: 'Customer record not found.' });
+            customer.marketing_consent = true; customer.marketing_consent_at = new Date(); customer.unsubscribed_at = null; saveFallbackDataToFile();
+        } else return res.status(503).json({ error: 'Database unavailable. Please try again later.' });
+        res.json({ success: true, message: 'You are subscribed to Avera updates.' });
+    } catch (err) {
+        console.error('Customer subscription error:', err);
+        res.status(500).json({ error: 'Could not save your subscription.' });
+    }
+});
+
 // Promotional email campaigns are restricted to customers who explicitly opted in.
 app.get('/api/campaigns', authenticateToken, async (req,res)=>{
  try{const rows=isMongoConnected?await mongoose.connection.db.collection('email_campaigns').find({}, {projection:{subject:1,sent:1,failed:1,status:1,created_at:1}}).sort({created_at:-1}).limit(30).toArray():[];res.json(rows.map(c=>({id:c._id,subject:c.subject,sent:c.sent||0,failed:c.failed||0,status:c.status||'sent',createdAt:c.created_at})));}catch(e){console.error(e);res.status(500).json({error:'Failed to load campaigns'});}
@@ -1390,9 +1462,12 @@ app.post('/api/campaigns/send', authenticateToken, [body('subject').trim().isLen
   const list=await db.collection('customers').find({email:{$type:'string',$ne:''}}).sort({created_at:-1}).toArray();
   const latestByEmail=new Map();
   for(const c of list){const key=String(c.email).toLowerCase();if(!latestByEmail.has(key))latestByEmail.set(key,c);}
-  const recipients=[...latestByEmail.values()].filter(c=>c.marketing_consent===true&&!c.unsubscribed_at).slice(0,200);
+  const eligible=[...latestByEmail.values()].filter(c=>c.marketing_consent===true&&!c.unsubscribed_at);
+  const requestedCustomerId=req.body.customerId?String(req.body.customerId):'';
+  const recipients=requestedCustomerId?eligible.filter(c=>String(c._id)===requestedCustomerId).slice(0,1):eligible.slice(0,200);
+  if(requestedCustomerId&&!recipients.length)return res.status(403).json({error:'This customer has not subscribed to Avera email updates.'});
   if(!recipients.length)return res.status(400).json({error:'No customers have opted in to promotional emails yet.'});
-  const campaign=await db.collection('email_campaigns').insertOne({subject,sent:0,failed:0,status:'sending',provider:'mailjet',created_at:new Date(),created_by:req.user.email});
+  const campaign=await db.collection('email_campaigns').insertOne({subject,sent:0,failed:0,status:'sending',provider:'mailjet',recipient_customer_id:requestedCustomerId||null,created_at:new Date(),created_by:req.user.email});
   const site=(process.env.FRONTEND_URL||'https://table-voice.pages.dev').replace(/\/$/,'');
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let sent=0,failed=0;
