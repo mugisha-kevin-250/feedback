@@ -1,4 +1,4 @@
-const CACHE_NAME = 'avera-feedback-v6';
+const CACHE_NAME = 'avera-feedback-v7';
 const APP_SHELL = ['/', '/index.html', '/admin.html', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
