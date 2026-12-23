@@ -1,4 +1,4 @@
-const CACHE_NAME = 'avera-feedback-v4';
+const CACHE_NAME = 'avera-feedback-v5';
 const APP_SHELL = ['/', '/index.html', '/admin.html', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -9,6 +9,9 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(key => key.startsWith('avera-feedback-') && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
+    // Replace any tab that was displaying HTML from the previous worker.
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    await Promise.all(windows.map(client => client.navigate(client.url).catch(() => null)));
   })());
 });
 self.addEventListener('fetch', event => {
