@@ -1147,7 +1147,10 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 
     // ---- CUSTOMER APP ----
     (function() {
-        let currentStep = 0;
+        const urlParams = new URLSearchParams(window.location.search);
+        const restaurantDevice = urlParams.get('device') === 'restaurant' || urlParams.get('mode') === 'restaurant';
+        let serversLoaded = false;
+        let currentStep = restaurantDevice ? 0 : 1;
         let answers = {};
         let totalQuestions = 0;
         let selectedServer = null;
@@ -1202,12 +1205,13 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             }
         }
 
-        async function loadServers() {
-            showLoader();
+        async function loadServers(manageLoader = true) {
+            if (manageLoader) showLoader();
             try {
                 const data = await apiFetch('/servers/ranked');
                 const servers = Array.isArray(data) ? data.filter(s => s.status === 'active') : [];
                 dom.serverList.innerHTML = '';
+                serversLoaded = true;
                 if (servers.length === 0) {
                     dom.noServersMsg.classList.remove('hidden');
                     dom.noServersMsg.textContent = 'No active servers available. Please contact the manager.';
@@ -1258,31 +1262,24 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
                 dom.noServersMsg.classList.remove('hidden');
                 dom.noServersMsg.textContent = 'Error loading servers. Please try again.';
             } finally {
-                hideLoader();
+                if (manageLoader) hideLoader();
             }
         }
 
-        async function loadQuestions() {
-            showLoader();
+        async function loadQuestions(manageLoader = true) {
+            if (manageLoader) showLoader();
             try {
                 const data = await apiFetch('/questions/active');
                 questions = data.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
-                // Add server rating question
-                questions.push({
-                    id: 'server_rating',
-                    text: 'Rate your server',
-                    type: 'star',
-                    category: 'Server',
-                    required: true,
-                    isServerRating: true
-                });
+                // Only restaurant-owned devices collect a server rating.
+                if (restaurantDevice) questions.push({ id: 'server_rating', text: 'Rate your server', type: 'star', category: 'Server', required: true, isServerRating: true });
                 totalQuestions = questions.length;
                 return questions;
             } catch (err) {
                 console.error('Failed to load questions:', err);
                 return [];
             } finally {
-                hideLoader();
+                if (manageLoader) hideLoader();
             }
         }
 
@@ -1301,7 +1298,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             if (step === 0) {
                 dom.serverSelect.classList.remove('hidden');
                 dom.stepIndicator.textContent = 'Select server';
-                loadServers();
+                if (!serversLoaded) loadServers();
             } else if (step === 1) {
                 dom.serverSelect.classList.add('hidden');
                 dom.welcome.classList.remove('hidden');
@@ -1549,7 +1546,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             const comment = textQuestion ? (answers[textQuestion.id] || '') : '';
 
             const payload = {
-                serverId: selectedServer.id,
+                serverId: selectedServer ? selectedServer.id : null,
                 tableNumber,
                 answers: answerArray,
                 serverRating: answers['server_rating'] || null,
@@ -1586,14 +1583,14 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         }
 
         dom.startBtn.addEventListener('click', async () => {
-            if (!selectedServer) {
+            if (restaurantDevice && !selectedServer) {
                 dom.welcome.classList.add('hidden');
                 dom.serverSelect.classList.remove('hidden');
                 dom.stepIndicator.textContent = 'Select server';
                 await loadServers();
                 return;
             }
-            await loadQuestions();
+            if (!questions.length) await loadQuestions();
             if (questions.length === 0) {
                 await showAlertModal('No questions available. Please contact the manager.');
                 return;
@@ -1710,8 +1707,22 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             }
         });
 
-        // Init
-        goToStep(1);
+        // Keep the loader visible until all required startup data has finished loading.
+        (async function bootstrapFeedbackApp(){
+            showLoader();
+            if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
+            try {
+                const tasks = [loadQuestions(false)];
+                if (restaurantDevice) tasks.push(loadServers(false));
+                await Promise.all(tasks);
+                if (!questions.length) throw new Error('Feedback questions could not be loaded.');
+                goToStep(restaurantDevice ? 0 : 1);
+            } catch (error) {
+                console.error('Avera startup failed:', error);
+                await showAlertModal('Avera could not load all required data. Please check your connection and reload the page.');
+                dom.welcome.classList.remove('hidden');
+            } finally { hideLoader(); }
+        })();
     })();
 </script>
 

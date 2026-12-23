@@ -994,28 +994,21 @@ app.delete('/api/questions/:id', authenticateToken, async (req, res) => {
 // =============================================
 
 // Submit feedback (public)
-app.post('/api/feedback', [
-    body('serverId').notEmpty().withMessage('Server ID required'),
-], async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ error: errors.array()[0].msg });
-    }
-
-    const { serverId, answers = [], serverRating, comment, deviceInfo = {}, customerName, customerEmail, customerPhone, tableNumber } = req.body;
+app.post('/api/feedback', async (req, res) => {
+    const { serverId = null, answers = [], serverRating, comment, deviceInfo = {}, customerName, customerEmail, customerPhone, tableNumber } = req.body;
 
     try {
-        // Verify server exists and is active
+        // Customer QR feedback is not tied to a server. Restaurant devices can still assign one.
         let server = null;
-        if (isMongoConnected) {
-            const db = mongoose.connection.db;
-            server = await db.collection('servers').findOne({ _id: new mongoose.Types.ObjectId(serverId), status: 'active' });
-        } else {
-            server = fallbackData.servers.find(s => s.id === serverId && s.status === 'active');
-        }
-
-        if (!server) {
-            return res.status(400).json({ error: 'Invalid or inactive server' });
+        if (serverId) {
+            if (isMongoConnected) {
+                const db = mongoose.connection.db;
+                if (!mongoose.Types.ObjectId.isValid(serverId)) return res.status(400).json({ error: 'Invalid server' });
+                server = await db.collection('servers').findOne({ _id: new mongoose.Types.ObjectId(serverId), status: 'active' });
+            } else {
+                server = fallbackData.servers.find(s => s.id === serverId && s.status === 'active');
+            }
+            if (!server) return res.status(400).json({ error: 'Invalid or inactive server' });
         }
 
         // Calculate overall rating from answers
@@ -1050,9 +1043,9 @@ app.post('/api/feedback', [
         if (isMongoConnected) {
             const db = mongoose.connection.db;
             const result = await db.collection('feedback').insertOne({
-                server_id: new mongoose.Types.ObjectId(serverId),
+                server_id: serverId ? new mongoose.Types.ObjectId(serverId) : null,
                 overall_rating: overallRating,
-                server_rating: serverRating || null,
+                server_rating: server ? (serverRating || null) : null,
                 comment: comment || null,
                 device_info: deviceInfo,
                 customer_name: customerName || null,
@@ -1078,7 +1071,7 @@ app.post('/api/feedback', [
             feedbackId = generateId();
             fallbackData.feedback.push({
                 id: feedbackId,
-                server_id: serverId,
+                server_id: serverId || null,
                 overall_rating: overallRating,
                 server_rating: serverRating || null,
                 comment: comment || null,
