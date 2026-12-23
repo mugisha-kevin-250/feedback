@@ -2285,40 +2285,45 @@ app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)
 // Idempotently populate the live menu with the complete Avera starter catalogue.
  // Existing products are preserved; only missing catalogue entries are inserted.
 async function findAveraProductImage(product, usedImageUrls = new Set()) {
-  const terms = [product.name, product.category, 'food dish'];
-  const searchTerm = terms.join(' ');
-  const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
-  endpoint.search = new URLSearchParams({
-    action: 'query', generator: 'search', gsrsearch: searchTerm,
-    gsrnamespace: '6', gsrlimit: '20', prop: 'imageinfo',
-    iiprop: 'url|size', iiurlwidth: '2000', format: 'json',
-    origin: '*'
-  }).toString();
-  try {
-    const response = await fetch(endpoint, {
-      headers: { 'User-Agent': 'AveraRestaurantMenu/1.0 (product image selection)' },
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!response.ok) return '';
-    const data = await response.json();
-    const pages = Object.values(data.query?.pages || {});
-    const candidates = pages
-      .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
-      .map(page => page.imageinfo?.[0])
-      .filter(info => info && info.width >= 1200 && info.height >= 800)
-      .map(info => info.thumburl || info.url)
-      .filter(url => url && /^https:\/\//i.test(url) && !usedImageUrls.has(url));
-    return candidates[0] || '';
-  } catch (error) {
-    console.warn('Avera product image lookup failed for', product.name, error.message);
-    return '';
+  const queries = [
+    '"' + product.name + '" food',
+    product.name + ' food',
+    product.name + ' drink beverage',
+    product.name + ' ' + product.category
+  ];
+  for (const searchTerm of queries) {
+    const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+    endpoint.search = new URLSearchParams({
+      action:'query', generator:'search', gsrsearch:searchTerm,
+      gsrnamespace:'6', gsrlimit:'50', prop:'imageinfo',
+      iiprop:'url|size', iiurlwidth:'2000', format:'json', origin:'*'
+    }).toString();
+    try {
+      const response = await fetch(endpoint, {
+        headers:{'User-Agent':'AveraRestaurantMenu/1.0 (unique menu image selection)'},
+        signal:AbortSignal.timeout(15000)
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const pages = Object.values(data.query?.pages || {});
+      const candidates = pages
+        .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
+        .map(page => page.imageinfo?.[0])
+        .filter(info => info && info.width >= 1000 && info.height >= 650)
+        .map(info => info.thumburl || info.url)
+        .filter(url => url && /^https:\/\//i.test(url) && !usedImageUrls.has(url));
+      if (candidates.length) return candidates[0];
+    } catch (error) {
+      console.warn('Image lookup failed for', product.name, error.message);
+    }
   }
+  return '';
 }
 
 async function seedAveraMenuCatalogue() {
   const catalogue = require('./data/avera-restaurant-catalogue');
   const now = new Date();
-  const oldSharedImages = new Set([
+  const legacySharedImages = new Set([
     'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=2000&q=85',
     'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85',
     'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=2000&q=85',
@@ -2330,86 +2335,65 @@ async function seedAveraMenuCatalogue() {
     'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=2000&q=85',
     'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2000&q=85'
   ]);
-  if (!isMongoConnected && process.env.NODE_ENV === 'production') {
-    throw new Error('MongoDB is required to seed the production menu.');
-  }
-
+  if (!isMongoConnected && process.env.NODE_ENV === 'production') throw new Error('MongoDB is required to seed the production menu.');
   const db = isMongoConnected ? mongoose.connection.db : null;
-  const categoryRows = isMongoConnected ? await db.collection('menu_categories').find({}).toArray() : (fallbackData.menuCategories ||= []);
-  const categoryMap = new Map(categoryRows.map(c => [String(c.name || '').trim().toLowerCase(), String(c._id || c.id)]));
+  const categories = isMongoConnected ? db.collection('menu_categories') : null;
+  const products = isMongoConnected ? db.collection('menu_products') : null;
+  const categoryRows = isMongoConnected ? await categories.find({}).toArray() : (fallbackData.menuCategories ||= []);
+  const categoryMap = new Map(categoryRows.map(c => [String(c.name||'').trim().toLowerCase(),String(c._id||c.id)]));
   for (const item of catalogue) {
-    const key = item.category.toLowerCase();
+    const key=item.category.toLowerCase();
     if (!categoryMap.has(key)) {
-      const category = { name:item.category, description:item.categoryDescription, active:true, created_at:now, updated_at:now };
-      if (isMongoConnected) {
-        const inserted = await db.collection('menu_categories').insertOne(category);
-        categoryMap.set(key, String(inserted.insertedId));
-      } else {
-        category.id = generateId();
-        fallbackData.menuCategories.push(category);
-        categoryMap.set(key, String(category.id));
-      }
+      const doc={name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now};
+      if (isMongoConnected) { const r=await categories.insertOne(doc); categoryMap.set(key,String(r.insertedId)); }
+      else { doc.id=generateId(); fallbackData.menuCategories.push(doc); categoryMap.set(key,String(doc.id)); }
     }
   }
 
-  const existingRows = isMongoConnected ? await db.collection('menu_products').find({}).toArray() : (fallbackData.menuProducts ||= []);
-  const existingByName = new Map(existingRows.map(p => [String(p.name || '').trim().toLowerCase(), p]));
-  const usedImageUrls = new Set();
-  existingRows.forEach(p => {
-    const url = String(p.image_url || '').trim();
-    if (url && !oldSharedImages.has(url)) usedImageUrls.add(url);
-  });
-
-  let inserted = 0, updatedImages = 0, imageLookupMisses = 0;
-  // Resolve images with limited concurrency to avoid overloading Wikimedia Commons.
-  for (let offset = 0; offset < catalogue.length; offset += 5) {
-    const batch = catalogue.slice(offset, offset + 5);
-    const resolved = [];
-    for (const item of batch) {
-      const existing = existingByName.get(item.name.trim().toLowerCase());
-      const currentImage = String(existing?.image_url || '').trim();
-      if (currentImage && !oldSharedImages.has(currentImage)) {
-        resolved.push({ item, existing, image: currentImage });
-        continue;
-      }
-      const image = await findAveraProductImage(item, usedImageUrls);
-      if (image) usedImageUrls.add(image);
-      resolved.push({ item, existing, image });
+  const rows = isMongoConnected ? await products.find({}).toArray() : (fallbackData.menuProducts ||= []);
+  const byName = new Map(rows.map(p=>[String(p.name||'').trim().toLowerCase(),p]));
+  const used = new Set();
+  let inserted=0, updatedImages=0, missingImages=0, duplicateImagesReplaced=0;
+  // Reconcile every catalogue item. Only the first occurrence of an image is retained.
+  for (const item of catalogue) {
+    const existing=byName.get(item.name.trim().toLowerCase());
+    const current=String(existing?.image_url||'').trim();
+    const duplicate=!!current && used.has(current);
+    let image=(!current || duplicate || legacySharedImages.has(current)) ? '' : current;
+    if (duplicate) duplicateImagesReplaced++;
+    if (image) used.add(image);
+    if (!image) {
+      image=await findAveraProductImage(item,used);
+      if (image) used.add(image);
     }
-    for (const { item, existing, image } of resolved) {
-      if (existing) {
-        if (image && oldSharedImages.has(String(existing.image_url || '').trim())) {
-          if (isMongoConnected) await db.collection('menu_products').updateOne({ _id: existing._id }, { $set: { image_url:image, updated_at:now } });
-          else existing.image_url = image;
-          updatedImages++;
-        } else if (!existing.image_url && image) {
-          if (isMongoConnected) await db.collection('menu_products').updateOne({ _id: existing._id }, { $set: { image_url:image, updated_at:now } });
-          else existing.image_url = image;
-          updatedImages++;
-        } else if (!image) imageLookupMisses++;
-        continue;
+    if (existing) {
+      if (image !== current) {
+        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{image_url:image,updated_at:now}});
+        else existing.image_url=image;
+        updatedImages++;
       }
-      const product = {
-        name:item.name.trim(), description:item.description, price:item.price,
-        category_id:categoryMap.get(item.category.toLowerCase()),
-        image_url:image || '', available:true, created_at:now, updated_at:now
-      };
-      if (!image) imageLookupMisses++;
-      if (isMongoConnected) await db.collection('menu_products').insertOne(product);
-      else { product.id = generateId(); fallbackData.menuProducts.push(product); }
-      inserted++;
+      if (!image) missingImages++;
+      continue;
     }
+    const doc={name:item.name.trim(),description:item.description,price:item.price,
+      category_id:categoryMap.get(item.category.toLowerCase()),image_url:image||'',
+      available:true,created_at:now,updated_at:now};
+    if (isMongoConnected) await products.insertOne(doc);
+    else { doc.id=generateId(); fallbackData.menuProducts.push(doc); }
+    inserted++;
+    if (!image) missingImages++;
   }
   if (!isMongoConnected) saveFallbackDataToFile();
-  console.log('Avera catalogue image refresh complete:', { total:catalogue.length, inserted, updatedImages, imageLookupMisses });
-  return { inserted, updatedImages, imageLookupMisses, existing:catalogue.length-inserted, total:catalogue.length };
+  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,total:catalogue.length};
+  console.log('Avera catalogue image audit:',report);
+  return report;
 }
 
 // Manual retry endpoint. It is idempotent and writes directly to MongoDB.
 app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
   try {
     const result = await seedAveraMenuCatalogue();
-    res.json({success:true,...result,skipped:0,message:result.inserted+' products added to the database and published. '+result.existing+' were already present.'});
+    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refreshed: '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products still need a qualifying image.'});
   } catch (error) {
     console.error('Starter catalogue import failed:',error);
     res.status(500).json({error:'Could not save the starter catalogue to the database.'});
