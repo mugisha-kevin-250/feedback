@@ -1068,19 +1068,14 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
                     <div class="table-context avera-table-pill" id="tableContext" hidden><i class="fas fa-qrcode"></i> TABLE <strong id="tableContextNumber"></strong></div>
                     <div class="avera-hero-actions">
                         <button class="avera-hero-primary" id="startFeedbackBtn"><i class="fas fa-arrow-right"></i> Start Feedback</button>
-                        <div class="avera-subscribe-action"><button class="avera-hero-secondary" id="welcomeSubscribeBtn"><i class="far fa-envelope"></i> Subscribe</button><span>Subscribe to get more updates about us.</span></div>
+                        <button class="avera-hero-secondary" id="viewMenuBtn" type="button"><i class="fas fa-book-open"></i> View Menu</button>
                     </div>
                     <div class="avera-hero-foot"><span><i class="fas fa-heart"></i> Your voice matters</span><span><i class="fas fa-leaf"></i> Thoughtful hospitality</span></div>
                 </div>
                 <div class="avera-hero-photo" role="img" aria-label="Elegant restaurant dining room and beautifully prepared meal"><div class="avera-photo-caption"><span>THE AVERA EXPERIENCE</span><strong>Made for memorable moments.</strong></div></div>
             </div>
             <div class="avera-welcome-bottom"><span>GOOD FOOD. WARM MOMENTS.</span><span>HOSPITALITY, WITH HEART.</span></div>
-            <div class="avera-welcome-subscribe hidden" id="welcomeSubscribeForm">
-                <label for="welcomeSubscribeEmail">Your email address</label>
-                <div><input type="email" id="welcomeSubscribeEmail" placeholder="you@example.com" autocomplete="email"><button type="button" id="confirmWelcomeSubscribe">Join</button></div>
-                <p id="welcomeSubscribeStatus" aria-live="polite"></p>
-            </div>
-        </div>
+</div>
         <!-- Contact step (step 2) -->
         <div id="contactStepScreen" class="welcome-screen hidden">
             <div class="icon-large"><i class="fas fa-address-card"></i></div>
@@ -1586,6 +1581,10 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         }
 
         // ---- Event Listeners ----
+        if (new URLSearchParams(window.location.search).get('startFeedback') === '1') {
+            window.addEventListener('load', () => setTimeout(() => dom.startBtn.click(), 100), { once: true });
+        }
+
         dom.startBtn.addEventListener('click', async () => {
             if (!selectedServer) {
                 dom.welcome.classList.add('hidden');
@@ -1654,35 +1653,8 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             lastCustomerEmail = '';
             goToStep(1);
         }
-        const welcomeSubscribeForm = document.getElementById('welcomeSubscribeForm');
-        const welcomeSubscribeEmail = document.getElementById('welcomeSubscribeEmail');
-        const welcomeSubscribeStatus = document.getElementById('welcomeSubscribeStatus');
-        document.getElementById('welcomeSubscribeBtn').addEventListener('click', () => {
-            welcomeSubscribeForm.classList.toggle('hidden');
-            welcomeSubscribeStatus.textContent = '';
-            if (!welcomeSubscribeForm.classList.contains('hidden')) welcomeSubscribeEmail.focus();
-        });
-        document.getElementById('confirmWelcomeSubscribe').addEventListener('click', async () => {
-            const email = welcomeSubscribeEmail.value.trim();
-            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
-                welcomeSubscribeStatus.textContent = 'Please enter a valid email address.';
-                welcomeSubscribeEmail.focus();
-                return;
-            }
-            const button = document.getElementById('confirmWelcomeSubscribe');
-            button.disabled = true;
-            button.textContent = 'Joining…';
-            try {
-                await apiFetch('/customers/subscribe', { method: 'POST', body: JSON.stringify({ email }) });
-                welcomeSubscribeStatus.textContent = 'Thank you for subscribing to Avera updates.';
-                button.textContent = 'Subscribed';
-                button.disabled = true;
-            } catch (error) {
-                welcomeSubscribeStatus.textContent = error.message || 'Subscription could not be saved. Please try again.';
-                button.disabled = false;
-                button.textContent = 'Join';
-            }
-        });
+        document.getElementById('viewMenuBtn').addEventListener('click', () => { window.location.href = '/menu.html' + window.location.search; });
+
         document.getElementById('subscribeAveraBtn').addEventListener('click', async () => {
             const button = document.getElementById('subscribeAveraBtn');
             const status = document.getElementById('subscribeAveraStatus');
