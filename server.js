@@ -2284,63 +2284,121 @@ app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)
 
 // Idempotently populate the live menu with the complete Avera starter catalogue.
  // Existing products are preserved; only missing catalogue entries are inserted.
+async function findAveraProductImage(product, usedImageUrls = new Set()) {
+  const terms = [product.name, product.category, 'food dish'];
+  const searchTerm = terms.join(' ');
+  const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+  endpoint.search = new URLSearchParams({
+    action: 'query', generator: 'search', gsrsearch: searchTerm,
+    gsrnamespace: '6', gsrlimit: '20', prop: 'imageinfo',
+    iiprop: 'url|size', iiurlwidth: '2000', format: 'json',
+    origin: '*'
+  }).toString();
+  try {
+    const response = await fetch(endpoint, {
+      headers: { 'User-Agent': 'AveraRestaurantMenu/1.0 (product image selection)' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) return '';
+    const data = await response.json();
+    const pages = Object.values(data.query?.pages || {});
+    const candidates = pages
+      .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
+      .map(page => page.imageinfo?.[0])
+      .filter(info => info && info.width >= 1200 && info.height >= 800)
+      .map(info => info.thumburl || info.url)
+      .filter(url => url && /^https:\/\//i.test(url) && !usedImageUrls.has(url));
+    return candidates[0] || '';
+  } catch (error) {
+    console.warn('Avera product image lookup failed for', product.name, error.message);
+    return '';
+  }
+}
+
 async function seedAveraMenuCatalogue() {
   const catalogue = require('./data/avera-restaurant-catalogue');
-  const imageByCategory = {
-    'Rwandan & African dishes':'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=2000&q=85',
-    'Grilled & barbecue':'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85',
-    'Burgers & sandwiches':'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=2000&q=85',
-    'Pizza & pasta':'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=2000&q=85',
-    'Starters & sides':'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=2000&q=85',
-    'Coffee & hot drinks':'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2000&q=85',
-    'Juices & soft drinks':'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=2000&q=85',
-    'Beer & cider':'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=2000&q=85',
-    'Wine & cocktails':'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=2000&q=85',
-    'Desserts & bakery':'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2000&q=85'
-  };
   const now = new Date();
-  if (isMongoConnected) {
-    const db = mongoose.connection.db;
-    const categories = db.collection('menu_categories');
-    const products = db.collection('menu_products');
-    const existingCategories = await categories.find({}).toArray();
-    const categoryMap = new Map(existingCategories.map(c => [String(c.name||'').trim().toLowerCase(), String(c._id||c.id)]));
-    const missingCategories = [];
-    for (const item of catalogue) {
-      const key = item.category.toLowerCase();
-      if (!categoryMap.has(key) && !missingCategories.some(c => c.name.toLowerCase() === key)) {
-        missingCategories.push({name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now});
+  const oldSharedImages = new Set([
+    'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=2000&q=85',
+    'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2000&q=85'
+  ]);
+  if (!isMongoConnected && process.env.NODE_ENV === 'production') {
+    throw new Error('MongoDB is required to seed the production menu.');
+  }
+
+  const db = isMongoConnected ? mongoose.connection.db : null;
+  const categoryRows = isMongoConnected ? await db.collection('menu_categories').find({}).toArray() : (fallbackData.menuCategories ||= []);
+  const categoryMap = new Map(categoryRows.map(c => [String(c.name || '').trim().toLowerCase(), String(c._id || c.id)]));
+  for (const item of catalogue) {
+    const key = item.category.toLowerCase();
+    if (!categoryMap.has(key)) {
+      const category = { name:item.category, description:item.categoryDescription, active:true, created_at:now, updated_at:now };
+      if (isMongoConnected) {
+        const inserted = await db.collection('menu_categories').insertOne(category);
+        categoryMap.set(key, String(inserted.insertedId));
+      } else {
+        category.id = generateId();
+        fallbackData.menuCategories.push(category);
+        categoryMap.set(key, String(category.id));
       }
     }
-    if (missingCategories.length) {
-      const inserted = await categories.insertMany(missingCategories);
-      missingCategories.forEach((c,i)=>categoryMap.set(c.name.toLowerCase(),String(inserted.insertedIds[i])));
-    }
-    const existingProducts = await products.find({}, {projection:{name:1}}).toArray();
-    const existingNames = new Set(existingProducts.map(p=>String(p.name||'').trim().toLowerCase()));
-    const missingProducts = catalogue.filter(p=>!existingNames.has(p.name.trim().toLowerCase())).map(p=>({
-      name:p.name.trim(), description:p.description, price:p.price,
-      category_id:categoryMap.get(p.category.toLowerCase()),
-      image_url:imageByCategory[p.category] || imageByCategory['Rwandan & African dishes'],
-      available:true, created_at:now, updated_at:now
+  }
+
+  const existingRows = isMongoConnected ? await db.collection('menu_products').find({}).toArray() : (fallbackData.menuProducts ||= []);
+  const existingByName = new Map(existingRows.map(p => [String(p.name || '').trim().toLowerCase(), p]));
+  const usedImageUrls = new Set();
+  existingRows.forEach(p => {
+    const url = String(p.image_url || '').trim();
+    if (url && !oldSharedImages.has(url)) usedImageUrls.add(url);
+  });
+
+  let inserted = 0, updatedImages = 0, imageLookupMisses = 0;
+  // Resolve images with limited concurrency to avoid overloading Wikimedia Commons.
+  for (let offset = 0; offset < catalogue.length; offset += 5) {
+    const batch = catalogue.slice(offset, offset + 5);
+    const resolved = await Promise.all(batch.map(async item => {
+      const existing = existingByName.get(item.name.trim().toLowerCase());
+      const currentImage = String(existing?.image_url || '').trim();
+      if (currentImage && !oldSharedImages.has(currentImage)) return { item, existing, image: currentImage };
+      const image = await findAveraProductImage(item, usedImageUrls);
+      if (image) usedImageUrls.add(image);
+      return { item, existing, image };
     }));
-    if (missingProducts.length) await products.insertMany(missingProducts, {ordered:false});
-    console.log('Avera starter catalogue ready:', {catalogue:catalogue.length, inserted:missingProducts.length, existing:catalogue.length-missingProducts.length});
-    return {inserted:missingProducts.length, existing:catalogue.length-missingProducts.length, total:catalogue.length};
+    for (const { item, existing, image } of resolved) {
+      if (existing) {
+        if (image && oldSharedImages.has(String(existing.image_url || '').trim())) {
+          if (isMongoConnected) await db.collection('menu_products').updateOne({ _id: existing._id }, { $set: { image_url:image, updated_at:now } });
+          else existing.image_url = image;
+          updatedImages++;
+        } else if (!existing.image_url && image) {
+          if (isMongoConnected) await db.collection('menu_products').updateOne({ _id: existing._id }, { $set: { image_url:image, updated_at:now } });
+          else existing.image_url = image;
+          updatedImages++;
+        } else if (!image) imageLookupMisses++;
+        continue;
+      }
+      const product = {
+        name:item.name.trim(), description:item.description, price:item.price,
+        category_id:categoryMap.get(item.category.toLowerCase()),
+        image_url:image || '', available:true, created_at:now, updated_at:now
+      };
+      if (!image) imageLookupMisses++;
+      if (isMongoConnected) await db.collection('menu_products').insertOne(product);
+      else { product.id = generateId(); fallbackData.menuProducts.push(product); }
+      inserted++;
+    }
   }
-  if (process.env.NODE_ENV === 'production') throw new Error('MongoDB is required to seed the production menu.');
-  fallbackData.menuCategories ||= [];
-  fallbackData.menuProducts ||= [];
-  const categoryMap = new Map(fallbackData.menuCategories.map(c=>[String(c.name||'').trim().toLowerCase(),String(c.id)]));
-  for (const item of catalogue) {
-    const key=item.category.toLowerCase();
-    if(!categoryMap.has(key)){const c={id:generateId(),name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now};fallbackData.menuCategories.push(c);categoryMap.set(key,String(c.id));}
-  }
-  const existingNames=new Set(fallbackData.menuProducts.map(p=>String(p.name||'').trim().toLowerCase()));
-  const missing=catalogue.filter(p=>!existingNames.has(p.name.trim().toLowerCase()));
-  missing.forEach(p=>fallbackData.menuProducts.push({id:generateId(),name:p.name.trim(),description:p.description,price:p.price,category_id:categoryMap.get(p.category.toLowerCase()),image_url:imageByCategory[p.category]||imageByCategory['Rwandan & African dishes'],available:true,created_at:now,updated_at:now}));
-  saveFallbackDataToFile();
-  return {inserted:missing.length,existing:catalogue.length-missing.length,total:catalogue.length};
+  if (!isMongoConnected) saveFallbackDataToFile();
+  console.log('Avera catalogue image refresh complete:', { total:catalogue.length, inserted, updatedImages, imageLookupMisses });
+  return { inserted, updatedImages, imageLookupMisses, existing:catalogue.length-inserted, total:catalogue.length };
 }
 
 // Manual retry endpoint. It is idempotent and writes directly to MongoDB.
