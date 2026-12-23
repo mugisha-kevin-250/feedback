@@ -1615,6 +1615,9 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             if (currentStep > 2) goToStep(currentStep - 1);
         });
 
+        // Prevent the visual form wrapper from causing a page reload.
+        document.getElementById('averaContactForm').addEventListener('submit', event => event.preventDefault());
+
         // Contact form submission
         document.getElementById('submitContactBtn').addEventListener('click', async () => {
             const name = document.getElementById('customerName').value.trim();
@@ -1622,8 +1625,9 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             const phone = document.getElementById('customerPhone').value.trim();
             const errorEl = document.getElementById('contactError');
 
-            if (!name || !email || !phone) {
+            if (!name || !phone || (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
                 errorEl.classList.add('visible');
+                errorEl.textContent = 'Please enter your name and a valid phone number. Email is optional.';
                 return;
             }
             errorEl.classList.remove('visible');
