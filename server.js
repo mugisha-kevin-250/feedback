@@ -2360,8 +2360,8 @@ async function seedAveraMenuCatalogue() {
     if (!image) {
       missingImages++;
       if (existing && existing.available !== false) {
-        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{available:false,updated_at:now}});
-        else existing.available=false;
+        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{available:false,avera_hidden_missing_image:true,updated_at:now}});
+        else { existing.available=false; existing.avera_hidden_missing_image=true; }
         hiddenWithoutImages++;
       }
       continue;
@@ -2374,9 +2374,9 @@ async function seedAveraMenuCatalogue() {
     }
     if (existing) {
       const update={image_url:image,updated_at:now};
-      if (existing.available===false) update.available=true;
-      if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:update});
-      else Object.assign(existing,update);
+      if (existing.avera_hidden_missing_image===true) update.available=true;
+      if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:update,$unset:{avera_hidden_missing_image:''}});
+      else { Object.assign(existing,update); delete existing.avera_hidden_missing_image; }
       if (image !== current) updatedImages++;
       continue;
     }
