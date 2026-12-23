@@ -1787,7 +1787,7 @@ body{isolation:isolate}
             const customers = adminCustomersCache.filter(c => [c.name,c.email,c.phone].some(v => String(v || '').toLowerCase().includes(query)));
             const tbody = document.getElementById('customersTableBody');
             tbody.innerHTML = customers.map(c => {
-                const phone = String(c.phone || '').replace(/[^+\\d]/g, '');
+                const phone = String(c.phone || '').replace(/[^+\d]/g, '');
                 return '<tr><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.email || '') + '</td><td>' + escapeHtml(c.phone || '') + '</td><td>' + (c.marketingConsent ? 'Subscribed' : 'Not subscribed') + '</td><td>' + (c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—') + '</td><td>' + (phone ? '<a class="avera-call-link" href="tel:' + escapeHtml(phone) + '"><i class="fas fa-phone"></i> Call</a>' : '—') + '</td></tr>';
             }).join('');
             if (!customers.length) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">No customers found</td></tr>';
