@@ -61,6 +61,17 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+// Always revalidate the HTML shell and service worker so normal reloads
+// cannot keep an older app version after a deployment.
+app.use((req, res, next) => {
+    const pathname = (req.path || '').toLowerCase();
+    if (pathname === '/' || pathname.endsWith('.html') || pathname === '/service-worker.js') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+    next();
+});
 app.use(express.static(path.join(__dirname)));
 
 // Rate limiting
