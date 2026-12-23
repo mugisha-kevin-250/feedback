@@ -2277,6 +2277,96 @@ app.post('/api/admin/menu/products',authenticateToken,async(req,res)=>{const nam
 app.put('/api/admin/menu/products/:id',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim(),price=Number(req.body.price),category_id=String(req.body.category_id||'').trim();if(!name||!Number.isFinite(price)||price<0||!category_id)return res.status(400).json({error:'Enter a product name, valid price and category.'});try{const u={name,price,category_id,description:String(req.body.description||'').trim(),image_url:String(req.body.image_url||'').trim(),available:req.body.available!==false,updated_at:new Date()};if(isMongoConnected){if(!await mongoose.connection.db.collection('menu_categories').findOne(menuIdFilter(category_id)))return res.status(400).json({error:'Choose an existing category.'});const r=await mongoose.connection.db.collection('menu_products').findOneAndUpdate(menuIdFilter(req.params.id),{$set:u},{returnDocument:'after'});if(!r.value)return res.status(404).json({error:'Product not found'});res.json(menuPublicShape(r.value));}else{const x=(fallbackData.menuProducts||[]).find(v=>String(v.id)===req.params.id);if(!x)return res.status(404).json({error:'Product not found'});Object.assign(x,u);saveFallbackDataToFile();res.json(menuPublicShape(x));}}catch(e){console.error(e);res.status(500).json({error:'Failed to update product'});}});
 app.delete('/api/admin/menu/products/:id',authenticateToken,async(req,res)=>{try{if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_products').deleteOne(menuIdFilter(req.params.id));if(!r.deletedCount)return res.status(404).json({error:'Product not found'});}else{const rows=fallbackData.menuProducts||[],idx=rows.findIndex(x=>String(x.id)===req.params.id);if(idx<0)return res.status(404).json({error:'Product not found'});rows.splice(idx,1);saveFallbackDataToFile();}res.json({success:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to delete product'});}});
 
+
+// Import the starter catalogue with Commons images verified at Full HD or higher.
+// This is an explicit admin action; products without qualifying images are never inserted.
+app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
+  try {
+    const catalogue = require('./data/avera-restaurant-catalogue');
+    const db = isMongoConnected ? mongoose.connection.db : null;
+    const existingCategories = isMongoConnected
+      ? await db.collection('menu_categories').find({}).toArray()
+      : (fallbackData.menuCategories || []);
+    const existingProducts = isMongoConnected
+      ? await db.collection('menu_products').find({}, {projection:{name:1}}).toArray()
+      : (fallbackData.menuProducts || []);
+    const categoryMap = new Map(existingCategories.map(c => [String(c.name||'').trim().toLowerCase(), String(c._id||c.id)]));
+    const productNames = new Set(existingProducts.map(p => String(p.name||'').trim().toLowerCase()));
+    const now = new Date();
+    const categoryDocs = [];
+    for (const item of catalogue) {
+      const key = item.category.toLowerCase();
+      if (!categoryMap.has(key) && !categoryDocs.some(c => c.name.toLowerCase() === key)) {
+        categoryDocs.push({name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now});
+      }
+    }
+    if (categoryDocs.length) {
+      if (isMongoConnected) {
+        const inserted = await db.collection('menu_categories').insertMany(categoryDocs);
+        categoryDocs.forEach((c,i)=>categoryMap.set(c.name.toLowerCase(),String(inserted.insertedIds[i])));
+      } else {
+        fallbackData.menuCategories ||= [];
+        categoryDocs.forEach(c=>{c.id=generateId();fallbackData.menuCategories.push(c);categoryMap.set(c.name.toLowerCase(),String(c.id));});
+        saveFallbackDataToFile();
+      }
+    }
+    const candidates = catalogue.filter(p=>!productNames.has(p.name.toLowerCase()));
+    let cursor = 0, insertedProducts = [], skipped = [];
+    async function worker() {
+      while (true) {
+        const index = cursor++;
+        if (index >= candidates.length) return;
+        const item = candidates[index];
+        try {
+          const params = new URLSearchParams({
+            action:'query',generator:'search',
+            gsrsearch:item.name+' food photography filetype:bitmap',
+            gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',
+            iiprop:'url|size',format:'json'
+          });
+          const response = await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(), {
+            headers:{Accept:'application/json','User-Agent':'AveraRestaurantMenu/1.0 (restaurant catalogue image lookup)'}
+          });
+          if (!response.ok) throw new Error('image search unavailable');
+          const payload = await response.json();
+          const pages = Object.values(payload.query?.pages||{});
+          const qualified = pages.map(page=>({page,info:page.imageinfo?.[0]}))
+            .filter(x=>x.info && Number(x.info.width)>=1920 && Number(x.info.height)>=1080 && x.info.url && /^https:\/\//i.test(x.info.url));
+          if (!qualified.length) { skipped.push({name:item.name,reason:'No image at least 1920 × 1080'}); continue; }
+          const chosen = qualified[0].info;
+          insertedProducts.push({
+            name:item.name,description:item.description,price:item.price,
+            category_id:categoryMap.get(item.category.toLowerCase()),
+            image_url:chosen.url,available:true,created_at:now,updated_at:now,
+            image_width:Number(chosen.width),image_height:Number(chosen.height)
+          });
+        } catch (error) {
+          skipped.push({name:item.name,reason:'Image lookup failed'});
+        }
+      }
+    }
+    await Promise.all(Array.from({length:4},()=>worker()));
+    if (insertedProducts.length) {
+      if (isMongoConnected) await db.collection('menu_products').insertMany(insertedProducts);
+      else {
+        fallbackData.menuProducts ||= [];
+        insertedProducts.forEach(p=>{p.id=generateId();fallbackData.menuProducts.push(p);});
+        saveFallbackDataToFile();
+      }
+    }
+    res.json({
+      success:true,requested:catalogue.length,alreadyPresent:catalogue.length-candidates.length,
+      inserted:insertedProducts.length,skipped:skipped.length,
+      minimumImageResolution:'1920 × 1080',
+      skippedProducts:skipped.slice(0,40),
+      message: insertedProducts.length+' products imported. Products without verified Full HD images were skipped.'
+    });
+  } catch (error) {
+    console.error('Starter catalogue import failed:',error);
+    res.status(500).json({error:'Could not import the starter catalogue.'});
+  }
+});
+
 // =============================================
 // PDF REPORTS ROUTES
 // =============================================
