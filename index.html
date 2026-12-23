@@ -1062,6 +1062,47 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 @media(prefers-reduced-motion:reduce) { #contactStepScreen .avera-contact-photo,#contactStepScreen .avera-contact-photo img { transition:none !important; } }
 </style>
 
+
+<style id="avera-contact-reference-design">
+/* Reference-matched Avera contact screen */
+.tablet-container:has(#contactStepScreen:not(.hidden)){max-width:1240px;width:min(1240px,calc(100% - 28px));padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.tablet-container:has(#contactStepScreen:not(.hidden)) .session-bar{display:none}
+#contactStepScreen.avera-contact-layout{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.82fr);grid-template-rows:1fr auto;align-items:center;gap:14px 34px;width:100%;min-height:590px;margin:12px auto;padding:30px 34px 18px;overflow:hidden;border:1px solid rgba(218,185,112,.45);border-radius:28px;background:radial-gradient(ellipse at 92% 10%,rgba(213,170,91,.22),transparent 24%),radial-gradient(ellipse at 5% 90%,rgba(57,111,72,.35),transparent 35%),linear-gradient(120deg,#061b12 0%,#0d2b1d 55%,#07180f 100%);box-shadow:0 26px 70px rgba(0,0,0,.38);color:#fff;text-align:left;animation:averaRefReveal 1.7s ease both}
+#contactStepScreen.avera-contact-layout:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 80px,rgba(255,255,255,.018) 81px 82px),radial-gradient(circle at 82% 14%,rgba(255,218,139,.16),transparent 2px);background-size:auto,42px 42px}
+.avera-contact-story{position:relative;z-index:1;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:0 0 8px}
+.avera-contact-brand{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:#fff;font:800 1.1rem Georgia,serif;letter-spacing:.02em}
+.avera-contact-brand img,.avera-form-brand img{width:48px;height:40px;object-fit:contain;border:0;border-radius:0;box-shadow:none}
+.avera-contact-brand span,.avera-form-brand span{display:grid;gap:1px}
+.avera-contact-brand small,.avera-form-brand small{font:700 .48rem Arial,sans-serif;letter-spacing:.3em;color:#d9bb73}
+.avera-contact-story h1{margin:0 0 10px;color:#fff;font:700 clamp(2.4rem,4.5vw,3.8rem)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.04em}
+.avera-contact-story h2{margin:0 0 4px;color:#fff;font:700 clamp(1.1rem,2vw,1.45rem)/1.2 Georgia,serif}
+.avera-contact-story>p{max-width:410px;margin:0;color:#fff;font:500 .9rem/1.35 Arial,sans-serif;text-shadow:0 1px 4px #0008}
+.avera-contact-visual{position:relative;isolation:isolate;width:min(100%,560px);height:255px;margin:12px 0 0;overflow:hidden;border-radius:18px;background:linear-gradient(0deg,#07180f 0%,transparent 65%);pointer-events:none;user-select:none}
+.avera-contact-visual:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(0deg,rgba(4,20,12,.48),transparent);z-index:1}
+.avera-contact-visual>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.96;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.avera-robot-note{position:absolute;z-index:2;right:5%;bottom:13px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(228,197,125,.7);border-radius:14px;background:rgba(5,28,18,.88);color:#fff;box-shadow:0 8px 24px #0007}
+.avera-robot-note>i{font-size:1.7rem;color:#7de2f2}.avera-robot-note span{display:grid;gap:2px}.avera-robot-note strong{font-size:.72rem}.avera-robot-note small{font-size:.62rem;color:#d9c58f}
+.avera-experience-tag{position:absolute;z-index:2;left:8%;top:12px;padding:7px 10px;border-radius:9px;background:#fff;color:#263a2c;font-size:.66rem;font-weight:800;box-shadow:0 4px 15px #0005}.avera-experience-tag i{color:#d9a52c}
+.avera-contact-form{position:relative;z-index:2;align-self:center;width:100%;max-width:430px;margin:0 auto;padding:22px 24px 24px;border:1.5px solid #cba65e;border-radius:18px;background:linear-gradient(145deg,rgba(8,37,25,.97),rgba(5,25,17,.97));color:#fff;box-shadow:0 18px 50px #0007;text-align:left;animation:averaRefFloat 16s ease-in-out infinite}
+.avera-form-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 14px;color:#fff;font:700 1.3rem Georgia,serif}
+.avera-contact-form .avera-contact-field{display:block;margin:10px 0}
+.avera-contact-form .avera-contact-field label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.avera-input-wrap{position:relative;display:flex;align-items:center;min-height:45px;border:1px solid rgba(222,211,180,.35);border-radius:11px;background:rgba(4,24,16,.88);transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}
+.avera-input-wrap>i{width:38px;flex:0 0 38px;text-align:center;color:#fff;font-size:.82rem}
+.avera-input-wrap input{width:100%;min-width:0;min-height:43px;padding:10px 12px 10px 0;border:0;border-radius:11px;outline:0;background:transparent;color:#fff;font:500 .82rem Arial,sans-serif;box-shadow:none}
+.avera-input-wrap input::placeholder{color:#fff;opacity:1}
+.avera-input-wrap:focus-within{border-color:#e1bd6b;background:rgba(11,48,31,.98);box-shadow:0 0 0 3px rgba(225,189,107,.14)}
+#contactError{min-height:0;margin:5px 0 0;color:#ffb8a9;font-size:.78rem;font-weight:700}
+#contactError:not(.visible){display:none}
+.avera-contact-form .btn-primary{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;margin-top:14px;padding:12px 20px;border:1px solid #e8c77e;border-radius:11px;background:linear-gradient(110deg,#f1d18a,#c9943c);color:#172719;font:800 .96rem Arial,sans-serif;box-shadow:0 7px 18px rgba(0,0,0,.28);transition:transform .65s ease,box-shadow .65s ease,filter .65s ease}
+.avera-contact-form .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 25px #0005;filter:brightness(1.06)}
+.avera-contact-footer{grid-column:1/-1;position:relative;z-index:2;display:flex;align-items:center;gap:clamp(12px,3vw,34px);min-height:42px;padding:10px 2px 0;border-top:1px solid rgba(218,185,112,.32);color:#e7d5a7;font-size:.63rem}
+.avera-contact-footer>div{display:flex;align-items:center;gap:7px;line-height:1.2}.avera-contact-footer i{color:#d8b968;font-size:.9rem}.avera-contact-footer .avera-footer-edit{gap:5px}.avera-footer-edit strong{font:700 1rem Georgia,serif;color:#fff}.avera-contact-footer em{margin-left:auto;color:#e8d6b3;font:italic .72rem Georgia,serif}.avera-footer-share{margin-left:8px;color:#fff;font-size:1rem}
+@keyframes averaRefReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes averaRefFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:760px){.tablet-container:has(#contactStepScreen:not(.hidden)){width:calc(100% - 16px)}#contactStepScreen.avera-contact-layout{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:18px;min-height:unset;margin:8px auto;padding:20px 17px 13px;border-radius:20px}.avera-contact-brand{margin-bottom:8px}.avera-contact-brand img{width:43px;height:36px}.avera-contact-story h1{font-size:2.55rem}.avera-contact-story>p{font-size:.86rem;max-width:100%}.avera-contact-visual{height:190px;width:100%;margin-top:12px}.avera-contact-form{max-width:none;padding:18px 17px}.avera-form-brand{margin-bottom:10px}.avera-contact-footer{flex-wrap:wrap;gap:10px 16px;padding-top:10px}.avera-contact-footer em{width:100%;margin:0;text-align:right}.avera-footer-share{display:none}}
+@media(prefers-reduced-motion:reduce){#contactStepScreen.avera-contact-layout,.avera-contact-form{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1126,24 +1167,46 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             </div>
             <div class="avera-welcome-bottom"><span>GOOD FOOD. WARM MOMENTS.</span><span>HOSPITALITY, WITH HEART.</span></div>
 </div>
-        <!-- Contact step: premium Avera welcome and contact form -->
-        <section id="contactStepScreen" class="welcome-screen hidden" aria-labelledby="contactTitle">
+        <!-- Contact step: Avera contact experience -->
+        <section id="contactStepScreen" class="welcome-screen hidden avera-contact-layout" aria-labelledby="contactTitle">
             <div class="avera-contact-story">
-                <div class="avera-contact-brand"><img src="/avera.png" alt="Avera logo"><span>AVERA<br><small style="font-weight:500;letter-spacing:.12em">HOSPITALITY WITH HEART</small></span></div>
-                <div class="avera-contact-kicker">A MOMENT WITH AVERA</div>
-                <h1 id="contactTitle">About your visit.</h1>
-                <p>Your experience helps us make every visit more thoughtful. Share a few details before you begin. Your email is optional, and you can choose whether to receive updates after submitting feedback.</p>
-                <div class="avera-contact-photo" aria-label="A restaurant customer sharing feedback on a phone"><img src="https://framerusercontent.com/images/s3qfPgVDoyGJJuBW4TySsInFiFY.png" alt="A restaurant customer seated at a table, using a smartphone to share feedback" loading="eager" decoding="async"></div>
-                <div class="avera-contact-robot"><i class="fas fa-robot" aria-hidden="true"></i><span><strong>Avera Guest Assistant</strong><small>Helping us understand and improve your experience.</small></span></div>
+                <div class="avera-contact-brand">
+                    <img src="/avera.png" alt="Avera logo">
+                    <span>AVERA<small>RESTAURANT</small></span>
+                </div>
+                <h1 id="contactTitle">Contact Info</h1>
+                <h2>About your visit</h2>
+                <p>Share your contact details so Avera can understand your visit. Email updates are optional and you can subscribe after submitting feedback.</p>
+                <div class="avera-contact-visual" role="img" aria-label="A restaurant guest using a phone to share feedback">
+                    <img src="https://framerusercontent.com/images/s3qfPgVDoyGJJuBW4TySsInFiFY.png" alt="A customer at a restaurant using a smartphone to share feedback" loading="eager" decoding="async" draggable="false">
+                    <div class="avera-robot-note"><i class="fas fa-robot" aria-hidden="true"></i><span><strong>Avera Guest Assistant</strong><small>Feedback sent!</small></span></div>
+                    <div class="avera-experience-tag"><i class="fas fa-star" aria-hidden="true"></i> Great experience!</div>
+                </div>
             </div>
             <form class="avera-contact-form" id="averaContactForm" novalidate>
-                <h2>Let’s get acquainted</h2><p>Your details help us understand your visit. We respect your privacy.</p>
-                <div class="avera-contact-field"><label for="customerName">Your name</label><input type="text" id="customerName" placeholder="Enter your name" autocomplete="name"></div>
-                <div class="avera-contact-field"><label for="customerEmail">Email address <span style="font-weight:500;color:#77847a">(optional)</span></label><input type="email" id="customerEmail" placeholder="you@example.com" autocomplete="email"></div>
-                <div class="avera-contact-field"><label for="customerPhone">Phone number</label><input type="tel" id="customerPhone" placeholder="+250 7XX XXX XXX" autocomplete="tel"></div>
-                <div id="contactError" class="error-message" role="alert" style="text-align:left;margin:8px 0">Please enter your name and phone number.</div>
-                <button class="btn-primary" id="submitContactBtn" type="submit"><i class="fas fa-arrow-right"></i> Continue</button>
+                <div class="avera-form-brand"><img src="/avera.png" alt=""><span>AVERA<small>RESTAURANT</small></span></div>
+                <div class="avera-contact-field">
+                    <label for="customerName">Your Name <span aria-hidden="true">*</span></label>
+                    <div class="avera-input-wrap"><i class="fas fa-user" aria-hidden="true"></i><input type="text" id="customerName" placeholder="Your Name *" autocomplete="name" aria-required="true"></div>
+                </div>
+                <div class="avera-contact-field">
+                    <label for="customerEmail">Email (Optional)</label>
+                    <div class="avera-input-wrap"><i class="fas fa-envelope" aria-hidden="true"></i><input type="email" id="customerEmail" placeholder="Email (Optional)" autocomplete="email"></div>
+                </div>
+                <div class="avera-contact-field">
+                    <label for="customerPhone">Phone Number <span aria-hidden="true">*</span></label>
+                    <div class="avera-input-wrap"><i class="fas fa-phone" aria-hidden="true"></i><input type="tel" id="customerPhone" placeholder="Phone Number *" autocomplete="tel" aria-required="true"></div>
+                </div>
+                <div id="contactError" class="error-message" role="alert">Please enter your name and phone number.</div>
+                <button class="btn-primary" id="submitContactBtn" type="submit">Continue <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
             </form>
+            <div class="avera-contact-footer">
+                <div class="avera-footer-edit"><strong>Edit</strong><span>Your Opinion<br>Matters</span></div>
+                <div><i class="fas fa-award" aria-hidden="true"></i><span>Better Service<br>Together</span></div>
+                <div><i class="fas fa-shield-heart" aria-hidden="true"></i><span>Trusted by Our Guests</span></div>
+                <em>Thank you for being part of Avera.</em>
+                <span class="avera-footer-share" aria-hidden="true"><i class="fas fa-arrow-up-from-bracket"></i></span>
+            </div>
         </section>
         <!-- Questions container -->
         <div id="questionsContainer" class="question-container hidden"></div>
