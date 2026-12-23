@@ -984,8 +984,10 @@ table{border-color:var(--avera-line)}th{background:#f4eee4;color:var(--avera-gre
 <style id="avera-moving-dots-style">
 /* Decorative canvases are fixed overlays, never flex/grid layout children. */
 body{isolation:isolate}
-#avera-particle-canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;display:block;z-index:-1!important;pointer-events:none!important;opacity:.62}
-#averaThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:-1!important;pointer-events:none!important}
+/* Keep the animated layer above the body background but below all page content. */
+#avera-particle-canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;display:block;z-index:0!important;pointer-events:none!important;opacity:.9}
+#averaThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;opacity:.55}
+.tablet-container,.admin-page{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){#avera-particle-canvas,#averaThreeScene{display:none!important}}
 </style>
 </head>
