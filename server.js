@@ -2389,9 +2389,27 @@ async function seedAveraMenuCatalogue() {
     else { doc.id=generateId(); fallbackData.menuProducts.push(doc); }
     inserted++;
   }
-  // Hide any catalogue record with no usable image, and keep empty categories out of the public menu.
-  if (!isMongoConnected) saveFallbackDataToFile();
-  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,hiddenWithoutImages,total:catalogue.length};
+  // After attempting image lookup for every starter item, permanently remove any
+  // product (catalogue or manually-created) that still has no usable HTTPS image.
+  // This guarantees that image-less products cannot remain in the database or menu.
+  let removedWithoutImages = 0;
+  if (isMongoConnected) {
+    const cleanup = await products.deleteMany({
+      $or: [
+        { image_url: { $exists: false } },
+        { image_url: null },
+        { image_url: { $not: /^https:\/\//i } },
+        { image_url: '' }
+      ]
+    });
+    removedWithoutImages = cleanup.deletedCount || 0;
+  } else {
+    const before = (fallbackData.menuProducts || []).length;
+    fallbackData.menuProducts = (fallbackData.menuProducts || []).filter(p => /^https:\/\//i.test(String(p.image_url || '').trim()));
+    removedWithoutImages = before - fallbackData.menuProducts.length;
+    saveFallbackDataToFile();
+  }
+  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,hiddenWithoutImages,removedWithoutImages,total:catalogue.length};
   console.log('Avera image-only catalogue refresh:',report);
   return report;
 }
