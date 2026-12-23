@@ -694,6 +694,29 @@
             }
         }
 
+        #loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,#10291f,#183d2e 52%,#0b1c16);padding:28px;overflow:auto}
+        #averaThreeScene{display:block!important;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+        .login-layout{position:relative;z-index:1;width:min(1100px,100%);display:grid;grid-template-columns:1.05fr .85fr;gap:30px;align-items:center}
+        .login-about{color:#fff;padding:34px 18px}.login-about-brand{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;letter-spacing:.22em;margin-bottom:46px}
+        .login-about-brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}.login-eyebrow,.avera-section-kicker{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#c9a66d}
+        .login-about h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;max-width:600px;margin:16px 0}.login-about>p{max-width:520px;color:#d0ddd5;font-size:1.05rem;line-height:1.7;margin-bottom:28px}
+        .login-feature{display:flex;gap:14px;align-items:center;margin:17px 0;color:#f6f3ec}.login-feature>i{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#d5b477}
+        .login-feature span{display:grid;gap:3px}.login-feature small{color:#b9c9c0}
+        .login-card{max-width:440px;justify-self:end;background:rgba(255,252,247,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 90px rgba(0,0,0,.3);border-radius:28px;padding:42px 36px}
+        .login-card::before{background:linear-gradient(90deg,#1d5b42,#c9a66d,#1d5b42)}.login-logo{background:linear-gradient(135deg,#173e2e,#28684b);border-radius:50%;box-shadow:0 8px 24px rgba(30,78,56,.24)}
+        .login-card input:focus{border-color:#276548;box-shadow:0 0 0 4px rgba(39,101,72,.12)}.login-card button{background:linear-gradient(135deg,#246047,#123c2e);box-shadow:0 8px 20px rgba(25,73,51,.24)}
+        .avera-search-label,.avera-message-form label{display:grid;gap:7px;font-weight:700;color:#314438}
+        .avera-search-label input,.avera-message-form input,.avera-message-form select,.avera-message-form textarea{width:100%;padding:12px 14px;border:1px solid #d9e1da;border-radius:12px;background:#fff;color:#24382d;font:inherit}
+        .avera-message-form{display:grid;gap:14px;max-width:760px}.avera-customer-picker{display:grid;gap:12px;padding:15px;background:#f6f8f4;border:1px solid #e0e8df;border-radius:16px}.avera-customer-picker[hidden]{display:none}
+        .avera-customer-picker p,.avera-security-card>p{color:#738076;font-size:.9rem}.avera-message-confirm{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:.9rem}.avera-message-confirm input{width:18px!important;margin-top:3px}
+        .avera-call-link{display:inline-flex;align-items:center;gap:6px;color:#216044;font-weight:700;text-decoration:none}
+        .avera-common-qr{text-align:center}.avera-common-qr>p{max-width:650px;margin:10px auto 22px;color:#69776d;line-height:1.6}
+        .avera-common-qr-card{width:min(350px,100%);margin:0 auto;padding:22px;display:grid;justify-items:center;gap:12px;border:1px solid #e5e5dc;border-radius:24px;background:#fffdf8;box-shadow:0 18px 45px rgba(31,58,43,.1)}
+        .avera-common-qr-logo{width:60px;height:60px;object-fit:contain;border-radius:50%}.avera-common-qr-image img{display:block;width:min(250px,60vw);height:auto}
+        .avera-common-qr-card strong{font-size:.78rem;letter-spacing:.1em;color:#284c39}.avera-common-qr-card a{color:#286748;overflow-wrap:anywhere}
+        .avera-qr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}.avera-qr-note{font-size:.9rem}
+        @media(max-width:760px){#loginOverlay{padding:16px}.login-layout{grid-template-columns:1fr;gap:18px}.login-about{padding:12px 8px}.login-about-brand{margin-bottom:18px}.login-about h1{font-size:2rem}.login-about>p{font-size:.95rem;margin-bottom:16px}.login-feature{display:none}.login-card{justify-self:stretch;max-width:none;padding:30px 22px}}
+        @media print{body *{visibility:hidden!important}.avera-common-qr-card,.avera-common-qr-card *{visibility:visible!important}.avera-common-qr-card{position:absolute;left:50%;top:40px;transform:translateX(-50%);box-shadow:none}}
         @media (max-width: 480px) {
             .chatbot-panel {
                 width: calc(100vw - 48px);
@@ -989,33 +1012,48 @@ body{isolation:isolate}
 #averaThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;opacity:.55}
 .tablet-container,.admin-page{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){#avera-particle-canvas,#averaThreeScene{display:none!important}}
+
+        /* Final Avera visual overrides: kept after legacy admin styles. */
+        #loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,rgba(16,41,31,.92),rgba(24,61,46,.90) 52%,rgba(11,28,22,.94));padding:28px;overflow:auto}
+        #averaThreeScene{display:block!important;position:fixed!important;inset:0!important;z-index:99998!important;pointer-events:none!important;opacity:.8}
+        .login-layout{position:relative;z-index:100000;width:min(1100px,100%);display:grid;grid-template-columns:1.05fr .85fr;gap:30px;align-items:center}
+        .login-about{color:#fff;padding:34px 18px}.login-about-brand{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;letter-spacing:.22em;margin-bottom:46px}
+        .login-about-brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}.login-eyebrow,.avera-section-kicker{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#c9a66d}
+        .login-about h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;max-width:600px;margin:16px 0}.login-about>p{max-width:520px;color:#d0ddd5;font-size:1.05rem;line-height:1.7;margin-bottom:28px}
+        .login-feature{display:flex;gap:14px;align-items:center;margin:17px 0;color:#f6f3ec}.login-feature>i{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#d5b477}
+        .login-feature span{display:grid;gap:3px}.login-feature small{color:#b9c9c0}
+        .login-card{max-width:440px;justify-self:end;background:rgba(255,252,247,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 90px rgba(0,0,0,.3);border-radius:28px;padding:42px 36px}
+        .login-card::before{background:linear-gradient(90deg,#1d5b42,#c9a66d,#1d5b42)}.login-logo{background:linear-gradient(135deg,#173e2e,#28684b);border-radius:50%;box-shadow:0 8px 24px rgba(30,78,56,.24)}
+        .login-card input:focus{border-color:#276548;box-shadow:0 0 0 4px rgba(39,101,72,.12)}.login-card button{background:linear-gradient(135deg,#246047,#123c2e);box-shadow:0 8px 20px rgba(25,73,51,.24)}
+        .avera-search-label,.avera-message-form label{display:grid;gap:7px;font-weight:700;color:#314438}
+        .avera-search-label input,.avera-message-form input,.avera-message-form select,.avera-message-form textarea{width:100%;padding:12px 14px;border:1px solid #d9e1da;border-radius:12px;background:#fff;color:#24382d;font:inherit}
+        .avera-message-form{display:grid;gap:14px;max-width:760px}.avera-customer-picker{display:grid;gap:12px;padding:15px;background:#f6f8f4;border:1px solid #e0e8df;border-radius:16px}.avera-customer-picker[hidden]{display:none}
+        .avera-customer-picker p,.avera-security-card>p{color:#738076;font-size:.9rem}.avera-message-confirm{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:.9rem}.avera-message-confirm input{width:18px!important;margin-top:3px}
+        .avera-call-link{display:inline-flex;align-items:center;gap:6px;color:#216044;font-weight:700;text-decoration:none}
+        .avera-common-qr{text-align:center}.avera-common-qr>p{max-width:650px;margin:10px auto 22px;color:#69776d;line-height:1.6}
+        .avera-common-qr-card{width:min(350px,100%);margin:0 auto;padding:22px;display:grid;justify-items:center;gap:12px;border:1px solid #e5e5dc;border-radius:24px;background:#fffdf8;box-shadow:0 18px 45px rgba(31,58,43,.1)}
+        .avera-common-qr-logo{width:60px;height:60px;object-fit:contain;border-radius:50%}.avera-common-qr-image img{display:block;width:min(250px,60vw);height:auto}
+        .avera-common-qr-card strong{font-size:.78rem;letter-spacing:.1em;color:#284c39}.avera-common-qr-card a{color:#286748;overflow-wrap:anywhere}
+        .avera-qr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}.avera-qr-note{font-size:.9rem}
+        @media(max-width:760px){#loginOverlay{padding:16px}.login-layout{grid-template-columns:1fr;gap:18px}.login-about{padding:12px 8px}.login-about-brand{margin-bottom:18px}.login-about h1{font-size:2rem}.login-about>p{font-size:.95rem;margin-bottom:16px}.login-feature{display:none}.login-card{justify-self:stretch;max-width:none;padding:30px 22px}}
+        @media print{body *{visibility:hidden!important}.avera-common-qr-card,.avera-common-qr-card *{visibility:visible!important}.avera-common-qr-card{position:absolute;left:50%;top:40px;transform:translateX(-50%);box-shadow:none}}
 </style>
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
-    <div id="loginOverlay">
-        <div class="login-card">
-            <div class="login-logo"><img src="/avera.png" alt="Avera" style="width: 64px; height: 64px; object-fit: contain;" onerror="this.parentElement.textContent='A'"></div>
-            <h2>Welcome back</h2>
-            <p>Sign in to access the admin dashboard</p>
-            <form id="loginForm" autocomplete="off">
-                <div class="input-group">
-                    <label for="loginEmail">Email</label>
-                    <input type="email" id="loginEmail" placeholder="eg:kkk@gmail.com" required />
-                </div>
-                <div class="input-group">
-                    <label for="loginPassword">Password</label>
-                    <input type="password" id="loginPassword" placeholder="Enter your password" required />
-                </div>
-                <button type="submit" id="loginBtn">
-                    <span id="loginBtnText">Sign In</span>
-                </button>
-                <div class="login-error" id="loginError"></div>
-            </form>
-            <div class="login-footer">Avera Admin Panel</div>
-        </div>
-    </div>
-    <div class="admin-page" id="adminPage" style="display:none;">
+    <div id="loginOverlay"><div class="login-layout"><section class="login-about">
+<div class="login-about-brand"><img src="/avera.png" alt="Avera"><span>AVERA</span></div><span class="login-eyebrow">RESTAURANT EXPERIENCE PLATFORM</span>
+<h1>Every visit has a story. Listen to every guest.</h1><p>Avera brings customer feedback, team performance and guest communication together in one secure workspace.</p>
+<div class="login-feature"><i class="fas fa-chart-line"></i><span><strong>Understand every experience</strong><small>Turn feedback into practical service insights.</small></span></div>
+<div class="login-feature"><i class="fas fa-comments"></i><span><strong>Stay connected</strong><small>Reach guests who choose to hear from Avera.</small></span></div>
+<div class="login-feature"><i class="fas fa-shield-halved"></i><span><strong>Private administration</strong><small>Manage restaurant information and access securely.</small></span></div>
+</section><div class="login-card"><div class="login-logo"><img src="/avera.png" alt="Avera" style="width:64px;height:64px;object-fit:contain" onerror="this.parentElement.textContent='A'"></div>
+<h2>Welcome back</h2><p>Sign in to your Avera workspace</p><form id="loginForm" autocomplete="off">
+<div class="input-group"><label for="loginEmail">Administrator email</label><input type="email" id="loginEmail" placeholder="name@example.com" autocomplete="username" required></div>
+<div class="input-group"><label for="loginPassword">Password</label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required></div>
+<button type="submit" id="loginBtn"><span id="loginBtnText">Sign In</span></button><div class="login-error" id="loginError" role="alert"></div></form>
+<div class="login-footer">Protected Avera administration · Secure sign-in</div></div></div></div>
+<div class="admin-page" id="adminPage" style="display:none;">
         <aside class="admin-sidebar">
             <div class="page-header">
                 <h1><img src="/avera.png" alt="Avera" style="height: 28px; width: auto; vertical-align: middle; margin-right: 8px;" onerror="this.style.display='none'"><span class="logo">Avera</span></h1>
@@ -1027,9 +1065,10 @@ body{isolation:isolate}
                 <button data-tab="tabQuestions">Questions</button>
                 <button data-tab="tabFeedback">Feedback</button>
                 <button data-tab="tabCustomers">Customers</button>
-                <button data-tab="tabQRCodes">Table QR Codes</button>
-                <button data-tab="tabCampaigns">Email Offers</button>
+                <button data-tab="tabQRCodes">Feedback QR Code</button>
+                <button data-tab="tabCampaigns">Customer Messages</button>
                 <button data-tab="tabReports">Reports</button>
+                <button data-tab="tabSettings">Account Security</button>
             </div>
             
 
@@ -1080,26 +1119,29 @@ body{isolation:isolate}
              </div>
          </div>
 
-         <div id="tabCustomers" class="tab-content">
-             <div class="table-wrapper">
-                 <table>
-                     <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Marketing emails</th><th>Date Added</th></tr></thead>
-                     <tbody id="customersTableBody"></tbody>
-                 </table>
-             </div>
-          </div>
-
-        <div id="tabQRCodes" class="tab-content">
-            <section class="recent-card"><h2 style="margin-bottom:8px">Create table QR codes</h2><p style="color:#6b7280;margin-bottom:18px">Print a QR code for every table. Scanning opens feedback with the table number attached.</p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="display:grid;gap:6px;font-weight:600">First table<input id="qrStart" type="number" min="1" max="500" value="1" style="padding:12px;border:1px solid #ddd;border-radius:12px"></label><label style="display:grid;gap:6px;font-weight:600">Number of tables<input id="qrCount" type="number" min="1" max="100" value="20" style="padding:12px;border:1px solid #ddd;border-radius:12px"></label><button class="btn-add" id="generateQrsBtn" type="button">Generate QR codes</button><button class="btn-add" id="printQrsBtn" type="button">Print table labels</button></div><div id="qrGrid" class="avera-qr-grid"></div></section>
-         </div>
-         <div id="tabCampaigns" class="tab-content">
-            <section class="recent-card"><h2 style="margin-bottom:8px">Send a special offer</h2><p style="color:#6b7280;margin-bottom:18px">Promotions go only to customers who explicitly agreed to receive marketing emails.</p>
-            <div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Eligible email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>Provider</strong><div class="value" style="font-size:1rem">Resend</div></div></div>
-            <form id="campaignForm" style="display:grid;gap:12px;max-width:760px"><label style="display:grid;gap:6px;font-weight:600">Email subject<input id="campaignSubject" maxlength="140" required placeholder="A free drink is waiting for you!" style="padding:13px;border:1px solid #ddd;border-radius:12px"></label><label style="display:grid;gap:6px;font-weight:600">Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Thank you for visiting Avera. Show this email to our team to enjoy your complimentary drink..." style="padding:13px;border:1px solid #ddd;border-radius:12px;font:inherit"></textarea></label><label style="display:flex;gap:9px;align-items:flex-start;color:#6b7280;font-size:.9rem"><input type="checkbox" id="campaignConfirm" required style="margin-top:3px"> I confirm this offer is accurate and intended for opted-in customers.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send offer to opted-in customers</button></form>
-            <h3 style="margin:26px 0 10px">Recent campaigns</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No campaigns yet</td></tr></tbody></table></div></section>
-         </div>
-        <div id="tabReports" class="tab-content">
+         <div id="tabCustomers" class="tab-content"><section class="recent-card"><h2>Customer directory</h2><p style="color:#6b7280;margin:8px 0 18px">Search guest details, check subscription status, or call them directly.</p>
+<label class="avera-search-label">Search customers<input id="customerDirectorySearch" type="search" placeholder="Search name, email or phone…" autocomplete="off"></label>
+<div class="table-wrapper"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Updates</th><th>Date Added</th><th>Contact</th></tr></thead><tbody id="customersTableBody"></tbody></table></div></section></div>
+<div id="tabQRCodes" class="tab-content"><section class="recent-card avera-common-qr"><span class="avera-section-kicker">ONE CODE · EVERY GUEST</span><h2>Restaurant feedback QR code</h2>
+<p>Use this single QR code on tables, receipts, menus and at the entrance. Every scan opens the Avera welcome page; guests choose a server only after tapping Start Feedback.</p>
+<div class="avera-common-qr-card"><img src="/avera.png" alt="Avera logo" class="avera-common-qr-logo"><div id="commonQrImage" class="avera-common-qr-image"></div><strong>SCAN TO SHARE YOUR EXPERIENCE</strong><a id="commonQrUrl" href="/" target="_blank" rel="noopener">Open feedback page</a></div>
+<div class="avera-qr-actions"><button class="btn-add" id="generateQrsBtn" type="button">Refresh QR code</button><button class="btn-add" id="printQrsBtn" type="button">Print common QR code</button></div>
+<p class="avera-qr-note"><i class="fas fa-shield-alt"></i> For stronger protection, display a short rotating venue code near the QR code or provide it on receipts.</p></section></div>
+<div id="tabCampaigns" class="tab-content"><section class="recent-card"><h2>Send a message to guests</h2>
+<p style="color:#6b7280;margin:8px 0 18px">Search and select one subscribed customer, or send a broadcast to all subscribed customers. Email delivery requires configured Mailjet credentials.</p>
+<div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Subscribed email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>Email provider</strong><div class="value" style="font-size:1rem">Mailjet</div></div></div>
+<form id="campaignForm" class="avera-message-form"><label>Send to<select id="campaignRecipientMode"><option value="all">All subscribed customers</option><option value="single">One customer</option></select></label>
+<div id="campaignCustomerPicker" class="avera-customer-picker" hidden><label>Find customer<input id="campaignCustomerSearch" type="search" placeholder="Search name, email or phone…"></label><label>Select customer<select id="campaignCustomerId"><option value="">Choose a subscribed customer</option></select></label><p id="campaignCustomerHint">Only customers who subscribed to Avera updates can receive messages.</p></div>
+<label>Email subject<input id="campaignSubject" maxlength="140" required placeholder="A message from Avera"></label><label>Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Write your message to the customer…"></textarea></label>
+<label class="avera-message-confirm"><input type="checkbox" id="campaignConfirm" required> I confirm that this message is appropriate and the selected recipients have subscribed.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send message</button></form>
+<h3 style="margin:26px 0 10px">Recent messages</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No messages yet</td></tr></tbody></table></div></section></div>
+<div id="tabSettings" class="tab-content"><section class="recent-card avera-security-card"><span class="avera-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
+<form id="adminCredentialsForm" class="avera-message-form"><label>Current password<input type="password" id="adminCurrentPassword" autocomplete="current-password" required></label>
+<label>New administrator email (optional)<input type="email" id="adminNewEmail" autocomplete="email" placeholder="new-email@example.com"></label>
+<label>New password (optional)<input type="password" id="adminNewPassword" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
+<label>Confirm new password<input type="password" id="adminConfirmPassword" minlength="10" autocomplete="new-password" placeholder="Repeat new password"></label>
+<button class="btn-add" id="saveAdminCredentialsBtn" type="submit">Save secure login details</button><p id="adminCredentialsStatus" aria-live="polite"></p></form></section></div>
+<div id="tabReports" class="tab-content">
             <div class="stats-grid" id="reportStats" style="margin-bottom: 24px;">
                 <div class="stat-item"><strong>Total Feedback</strong><div class="value" id="reportTotal">0</div></div>
                 <div class="stat-item"><strong>Avg Restaurant</strong><div class="value" id="reportAvgRest">⭐ 0</div></div>
@@ -1671,52 +1713,86 @@ body{isolation:isolate}
         });
 
         function generateTableQrs() {
-            const start=Math.max(1,Math.min(500,Number(document.getElementById('qrStart').value)||1));
-            const count=Math.max(1,Math.min(100,Number(document.getElementById('qrCount').value)||1));
-            const base=window.location.origin+window.location.pathname.replace(/admin\.html?$/i,'');
-            document.getElementById('qrGrid').innerHTML=Array.from({length:count},(_,i)=>{
-                const table=start+i,link=base+'?table='+encodeURIComponent(table);
-                const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='+encodeURIComponent(link);
-                return '<article class="avera-qr-card"><img src="/avera.png" class="qr-logo" alt="Avera"><strong>TABLE '+table+'</strong><img loading="lazy" src="'+qr+'" alt="QR code for table '+table+'"><a href="'+link+'" target="_blank" rel="noopener">'+link+'</a><p style="font-size:.72rem;color:#888;margin-top:5px">Scan to leave feedback</p></article>';
-            }).join('');
+            const link = window.location.origin + '/';
+            const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=16&data=' + encodeURIComponent(link);
+            document.getElementById('commonQrImage').innerHTML = '<img src="' + qr + '" alt="Avera common restaurant feedback QR code">';
+            const url = document.getElementById('commonQrUrl'); url.href = link; url.textContent = link;
         }
         document.getElementById('generateQrsBtn').addEventListener('click',generateTableQrs);
-        document.getElementById('printQrsBtn').addEventListener('click',()=>{if(!document.getElementById('qrGrid').children.length)generateTableQrs();window.print();});
+        document.getElementById('printQrsBtn').addEventListener('click',()=>{if(!document.getElementById('commonQrImage').querySelector('img'))generateTableQrs();window.print();});
+        generateTableQrs();
 
+        let adminCustomersCache = [];
+        function fillCampaignCustomerOptions(searchText = '') {
+            const select = document.getElementById('campaignCustomerId'), query = String(searchText || '').trim().toLowerCase();
+            const eligible = adminCustomersCache.filter(c => c.marketingConsent === true && !c.unsubscribedAt);
+            const filtered = eligible.filter(c => [c.name,c.email,c.phone].some(v => String(v || '').toLowerCase().includes(query)));
+            select.innerHTML = '<option value="">Choose a subscribed customer</option>' + filtered.map(c => '<option value="' + escapeHtml(String(c.id)) + '">' + escapeHtml(c.name || 'Customer') + ' — ' + escapeHtml(c.email || '') + '</option>').join('');
+            document.getElementById('campaignCustomerHint').textContent = eligible.length ? filtered.length + ' matching subscribed customer(s).' : 'No customers have subscribed to Avera email updates yet.';
+        }
         async function renderCampaigns() {
             const [customers,campaigns]=await Promise.all([apiFetch('/customers'),apiFetch('/campaigns')]);
+            adminCustomersCache = customers;
             document.getElementById('eligibleCampaignCount').textContent=customers.filter(c=>c.marketingConsent===true).length;
+            fillCampaignCustomerOptions(document.getElementById('campaignCustomerSearch').value);
             const tbody=document.getElementById('campaignHistoryBody');
-            tbody.innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.subject)+'</td><td>'+(c.sent||0)+'</td><td>'+(c.failed||0)+'</td><td>'+escapeHtml(c.status||'sent')+'</td><td>'+(c.createdAt?new Date(c.createdAt).toLocaleString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No campaigns yet</td></tr>';
+            tbody.innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.subject)+'</td><td>'+(c.sent||0)+'</td><td>'+(c.failed||0)+'</td><td>'+escapeHtml(c.status||'sent')+'</td><td>'+(c.createdAt?new Date(c.createdAt).toLocaleString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No messages yet</td></tr>';
         }
+        document.getElementById('campaignRecipientMode').addEventListener('change', event => { document.getElementById('campaignCustomerPicker').hidden = event.target.value !== 'single'; });
+        document.getElementById('campaignCustomerSearch').addEventListener('input', event => fillCampaignCustomerOptions(event.target.value));
+        document.getElementById('adminCredentialsForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const currentPassword=document.getElementById('adminCurrentPassword').value;
+            const newEmail=document.getElementById('adminNewEmail').value.trim();
+            const newPassword=document.getElementById('adminNewPassword').value;
+            const confirmPassword=document.getElementById('adminConfirmPassword').value;
+            const status=document.getElementById('adminCredentialsStatus');
+            const button=document.getElementById('saveAdminCredentialsBtn');
+            if(!newEmail&&!newPassword){status.textContent='Enter a new email or password.';return;}
+            if(newPassword&&newPassword!==confirmPassword){status.textContent='New passwords do not match.';return;}
+            if(newPassword&&newPassword.length<10){status.textContent='Use at least 10 characters for the new password.';return;}
+            button.disabled=true;button.textContent='Saving…';status.textContent='';
+            try{
+                const result=await apiFetch('/auth/credentials',{method:'PUT',body:JSON.stringify({currentPassword,newEmail,newPassword})});
+                if(result.token)localStorage.setItem('serveRateToken',result.token);
+                document.getElementById('adminCredentialsForm').reset();
+                status.textContent='Login details updated successfully. Keep your new credentials safe.';
+                showToast('Administrator credentials updated.','success');
+            }catch(error){status.textContent=error.message||'Could not update login details.';showToast(status.textContent,'error');}
+            finally{button.disabled=false;button.textContent='Save secure login details';}
+        });
+
         document.getElementById('campaignForm').addEventListener('submit',async event=>{
-            event.preventDefault();const button=document.getElementById('sendCampaignBtn');
+            event.preventDefault(); const button=document.getElementById('sendCampaignBtn');
+            const mode=document.getElementById('campaignRecipientMode').value;
+            const customerId=mode==='single'?document.getElementById('campaignCustomerId').value:'';
             const count=Number(document.getElementById('eligibleCampaignCount').textContent);
-            if(!count)return showToast('No opted-in email contacts are available.','error');
-            if(!confirm('Send this message to '+count+' opted-in customers?'))return;
-            button.disabled=true;button.textContent='Sending campaign…';
-            try{const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim()})});showToast('Campaign complete: '+result.sent+' sent, '+result.failed+' failed.',result.failed?'info':'success');document.getElementById('campaignForm').reset();await renderCampaigns();}
-            catch(err){showToast(err.message||'Campaign failed','error');}
-            finally{button.disabled=false;button.textContent='Send offer to opted-in customers';}
+            if(mode==='single'&&!customerId)return showToast('Choose a subscribed customer first.','error');
+            if(mode==='all'&&!count)return showToast('No opted-in email contacts are available.','error');
+            const target=mode==='single'?'the selected customer':'all '+count+' subscribed customers';
+            if(!confirm('Send this email to '+target+'?'))return;
+            button.disabled=true;button.textContent='Sending message…';
+            try {
+                const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim(),customerId:customerId||undefined})});
+                showToast('Message complete: '+result.sent+' sent, '+result.failed+' failed.',result.failed?'info':'success');
+                document.getElementById('campaignForm').reset();document.getElementById('campaignCustomerPicker').hidden=true;await renderCampaigns();
+            } catch(err){showToast(err.message||'Message failed','error');}
+            finally{button.disabled=false;button.textContent='Send message';}
         });
 
         // ---- Customers ----
-        async function renderCustomers() {
-            const customers = await apiFetch('/customers');
+        async function renderCustomers() { adminCustomersCache = await apiFetch('/customers'); drawCustomerDirectory(); }
+        function drawCustomerDirectory() {
+            const query = String(document.getElementById('customerDirectorySearch').value || '').trim().toLowerCase();
+            const customers = adminCustomersCache.filter(c => [c.name,c.email,c.phone].some(v => String(v || '').toLowerCase().includes(query)));
             const tbody = document.getElementById('customersTableBody');
-            tbody.innerHTML = customers.map(c => `
-                <tr>
-                    <td>${escapeHtml(c.name || '')}</td>
-                    <td>${escapeHtml(c.email || '')}</td>
-                    <td>${escapeHtml(c.phone || '')}</td>
-                    <td>${c.marketingConsent ? 'Opted in' : 'No'}</td>
-                    <td>${new Date(c.createdAt).toLocaleDateString()}</td>
-                </tr>
-            `).join('');
-            if (customers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">No customers found</td></tr>';
-            }
+            tbody.innerHTML = customers.map(c => {
+                const phone = String(c.phone || '').replace(/[^+\\d]/g, '');
+                return '<tr><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.email || '') + '</td><td>' + escapeHtml(c.phone || '') + '</td><td>' + (c.marketingConsent ? 'Subscribed' : 'Not subscribed') + '</td><td>' + (c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—') + '</td><td>' + (phone ? '<a class="avera-call-link" href="tel:' + escapeHtml(phone) + '"><i class="fas fa-phone"></i> Call</a>' : '—') + '</td></tr>';
+            }).join('');
+            if (!customers.length) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">No customers found</td></tr>';
         }
+        document.getElementById('customerDirectorySearch').addEventListener('input', drawCustomerDirectory);
 
         // =============================================
         // CHATBOT
