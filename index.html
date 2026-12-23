@@ -964,6 +964,54 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(202,164,93,.2),transparen
 @keyframes averaHeroIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes averaTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<style id="avera-vesper-inspired-welcome">
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+body{min-height:100vh;background:#07120e url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85') center/cover fixed!important;position:relative}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(2,13,9,.78),rgba(5,18,13,.58)),rgba(0,0,0,.28);backdrop-filter:blur(5px);z-index:-1;pointer-events:none}
+.tablet-container{width:min(1160px,calc(100% - 40px))!important;max-width:1160px!important;padding:clamp(18px,3vw,34px)!important;background:#001b14!important;color:#f3e7c6!important;border:1px solid rgba(225,204,155,.18)!important;border-radius:26px!important;box-shadow:0 30px 100px rgba(0,0,0,.48)!important;overflow:hidden}
+.tablet-container:has(.avera-editorial-welcome:not(.hidden)){min-height:590px}
+.tablet-container:has(.avera-editorial-welcome:not(.hidden)) .session-bar{display:none!important}
+.feedback-card{padding:0!important}
+.avera-editorial-welcome{padding:0!important;text-align:left!important;color:#f4e8c8!important}
+.avera-welcome-top{height:50px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(230,210,163,.13);margin-bottom:24px}
+.avera-wordmark{font-family:'Playfair Display',serif;font-style:italic;font-size:1.55rem;color:#e7d7ad;text-decoration:none;letter-spacing:-.04em}
+.avera-wordmark span{font-family:serif;font-style:normal;color:#c8a15b;font-size:.8em;margin-left:5px}
+.avera-welcome-topline{font-size:.58rem;letter-spacing:.2em;color:#9caa9b;font-weight:700}
+.avera-menu-mark{color:#c9a65f;font-size:1.4rem}
+.avera-hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(22px,5vw,64px);align-items:center;min-height:420px}
+.avera-hero-copy{padding:8px 0 8px clamp(2px,2vw,22px)}
+.avera-hero-kicker{color:#c9a967;font-size:.68rem;letter-spacing:.23em;font-weight:800;margin-bottom:18px}
+.avera-hero-copy h1{font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(2.8rem,5.3vw,5rem)!important;line-height:.99!important;letter-spacing:-.045em!important;color:#e7dcb9!important;font-weight:500!important;margin:0 0 20px!important}
+.avera-hero-copy h1 em{font-style:italic;color:#c8a66a}
+.avera-hero-copy>p{font-family:'DM Sans',sans-serif;max-width:390px;color:#d2d6c9!important;font-size:clamp(.9rem,1.2vw,1.02rem)!important;line-height:1.75!important;margin:0 0 28px!important}
+.avera-hero-actions{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.avera-hero-primary,.avera-hero-secondary{min-height:48px;border-radius:7px;padding:0 21px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+.avera-hero-primary{border:1px solid #e0d1a6;background:#e0d1a6;color:#10251a;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.avera-hero-primary:hover{background:#f0e3bf;transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.avera-subscribe-action{display:grid;gap:7px}
+.avera-hero-secondary{background:transparent;border:1px solid rgba(221,209,174,.65);color:#eee5ce}
+.avera-hero-secondary:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.avera-subscribe-action>span{font-size:.68rem;line-height:1.35;color:#aeb9aa;max-width:185px}
+.avera-hero-foot{display:flex;gap:20px;flex-wrap:wrap;margin-top:35px;color:#aebcae;font-size:.7rem;letter-spacing:.04em}
+.avera-hero-foot i{color:#c8a15b;margin-right:6px}
+.avera-hero-photo{min-height:390px;height:clamp(330px,38vw,470px);position:relative;overflow:hidden;border-radius:110px 110px 28px 28px;background:linear-gradient(180deg,rgba(4,20,13,.04),rgba(4,20,13,.5)),url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=88') center/cover;box-shadow:0 25px 55px rgba(0,0,0,.32);border:1px solid rgba(231,211,165,.18)}
+.avera-hero-photo:before{content:"";position:absolute;inset:12px;border:1px solid rgba(242,224,184,.28);border-radius:inherit;pointer-events:none}
+.avera-photo-caption{position:absolute;left:26px;right:26px;bottom:24px;display:grid;gap:5px;color:#fff}
+.avera-photo-caption span{font-size:.62rem;letter-spacing:.2em;color:#e4c98d;font-weight:800}.avera-photo-caption strong{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:500}
+.avera-welcome-bottom{display:flex;justify-content:space-between;gap:14px;border-top:1px solid rgba(230,210,163,.13);margin-top:20px;padding-top:15px;color:#84978a;font-size:.58rem;letter-spacing:.18em;font-weight:700}
+.avera-table-pill{display:inline-flex!important;margin:0 0 16px!important}
+.avera-welcome-subscribe{max-width:440px;margin:22px 0 0;padding:17px;border:1px solid rgba(226,205,160,.25);border-radius:12px;background:rgba(255,255,255,.055)}
+.avera-welcome-subscribe label{display:block;color:#e7dcb9;font-size:.8rem;margin-bottom:8px}
+.avera-welcome-subscribe>div{display:flex;gap:8px}
+.avera-welcome-subscribe input{flex:1;min-width:0;border:1px solid rgba(226,205,160,.3);background:#f7f2e8;color:#20352a;border-radius:6px;padding:12px;font:inherit}
+.avera-welcome-subscribe button{border:0;border-radius:6px;background:#d9c28e;color:#13281d;padding:0 20px;font-weight:800;cursor:pointer}
+.avera-welcome-subscribe p{margin:8px 0 0!important;color:#d8c99f!important;font-size:.78rem!important}
+@media(max-width:760px){body{padding:12px!important;background-attachment:scroll!important}.tablet-container{width:100%!important;padding:16px!important;border-radius:19px!important}.avera-welcome-top{margin-bottom:18px}.avera-welcome-topline{font-size:.48rem;letter-spacing:.1em}.avera-hero-grid{grid-template-columns:1fr;gap:22px;min-height:0}.avera-hero-copy{padding:8px 3px 0}.avera-hero-copy h1{font-size:clamp(2.7rem,12vw,4.2rem)!important}.avera-hero-copy>p{margin-bottom:20px!important}.avera-hero-photo{grid-row:1;min-height:230px;height:48vw;max-height:330px;border-radius:70px 70px 18px 18px}.avera-hero-foot{margin-top:22px}.avera-welcome-bottom{font-size:.48rem}.avera-welcome-subscribe{margin-top:16px}}
+@media(max-width:420px){.avera-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.avera-hero-primary,.avera-hero-secondary{padding:0 10px;font-size:.78rem}.avera-subscribe-action>span{font-size:.62rem}.avera-hero-photo{min-height:190px}.avera-welcome-topline{display:none}}
+@media(prefers-reduced-motion:no-preference){.avera-hero-copy,.avera-hero-photo{animation:averaVesperIn .8s cubic-bezier(.2,.8,.2,1) both}.avera-hero-photo{animation-delay:.12s}}
+@keyframes averaVesperIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1002,27 +1050,36 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(202,164,93,.2),transparen
             <p>Loading...</p>
         </div>
         <!-- Server selection (step 0) -->
-        <div id="serverSelectScreen" class="welcome-screen">
+        <div id="serverSelectScreen" class="welcome-screen hidden">
             <div class="icon-large server-selection-icon"><i class="fas fa-user-tie"></i></div>
             <h1>Who is serving?</h1>
             <p>Select the server for this session</p>
             <div id="serverList" class="server-list-grid"></div>
             <div id="noServersMsg" class="no-servers-msg hidden">No active servers available. Please contact the manager.</div>
         </div>
-        <!-- Welcome screen (step 1) -->
-        <div id="welcomeScreen" class="welcome-screen hidden">
-            <div class="avera-welcome-image" role="img" aria-label="A warm, elegant Avera restaurant atmosphere">
-                <span class="welcome-image-label"><i class="fas fa-leaf"></i> GOOD FOOD · THOUGHTFUL SERVICE</span>
-                <span class="welcome-image-glow" aria-hidden="true"></span>
+        <!-- Avera welcome landing page -->
+        <div id="welcomeScreen" class="welcome-screen avera-editorial-welcome">
+            <div class="avera-welcome-top"><a class="avera-wordmark" href="#" aria-label="Avera home">Avera<span>✦</span></a><span class="avera-welcome-topline">A PLACE TO GATHER · A MOMENT TO REMEMBER</span><span class="avera-menu-mark" aria-hidden="true">✳</span></div>
+            <div class="avera-hero-grid">
+                <div class="avera-hero-copy">
+                    <div class="avera-hero-kicker">WELCOME TO AVERA</div>
+                    <h1>Where Every<br>Visit Tells a<br><em>Story.</em></h1>
+                    <p>Every visit is more than a meal. Share your experience and stay connected with the moments, flavours and stories of Avera.</p>
+                    <div class="table-context avera-table-pill" id="tableContext" hidden><i class="fas fa-qrcode"></i> TABLE <strong id="tableContextNumber"></strong></div>
+                    <div class="avera-hero-actions">
+                        <button class="avera-hero-primary" id="startFeedbackBtn"><i class="fas fa-arrow-right"></i> Start Feedback</button>
+                        <div class="avera-subscribe-action"><button class="avera-hero-secondary" id="welcomeSubscribeBtn"><i class="far fa-envelope"></i> Subscribe</button><span>Subscribe to get more updates about us.</span></div>
+                    </div>
+                    <div class="avera-hero-foot"><span><i class="fas fa-heart"></i> Your voice matters</span><span><i class="fas fa-leaf"></i> Thoughtful hospitality</span></div>
+                </div>
+                <div class="avera-hero-photo" role="img" aria-label="Elegant restaurant dining room and beautifully prepared meal"><div class="avera-photo-caption"><span>THE AVERA EXPERIENCE</span><strong>Made for memorable moments.</strong></div></div>
             </div>
-            <div class="welcome-eyebrow">WELCOME TO AVERA</div>
-            <div class="icon-large"><i class="fas fa-utensils"></i></div>
-            <div class="table-context" id="tableContext" hidden><i class="fas fa-qrcode"></i> TABLE <strong id="tableContextNumber"></strong></div>
-            <h1>How was your experience?</h1>
-            <p>Every visit has a story. Share yours and help us make your next visit even better.</p>
-            <button class="btn-primary" id="startFeedbackBtn"><i class="fas fa-arrow-right"></i> Start Your Feedback</button>
-            <div class="welcome-proof"><span><i class="fas fa-heart"></i> Your voice matters</span><span><i class="fas fa-lock"></i> Shared securely</span></div>
-            <div class="welcome-brand-note">A little about Avera <span>Hospitality shaped around you.</span></div>
+            <div class="avera-welcome-bottom"><span>GOOD FOOD. WARM MOMENTS.</span><span>HOSPITALITY, WITH HEART.</span></div>
+            <div class="avera-welcome-subscribe hidden" id="welcomeSubscribeForm">
+                <label for="welcomeSubscribeEmail">Your email address</label>
+                <div><input type="email" id="welcomeSubscribeEmail" placeholder="you@example.com" autocomplete="email"><button type="button" id="confirmWelcomeSubscribe">Join</button></div>
+                <p id="welcomeSubscribeStatus" aria-live="polite"></p>
+            </div>
         </div>
         <!-- Contact step (step 2) -->
         <div id="contactStepScreen" class="welcome-screen hidden">
@@ -1597,6 +1654,35 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(202,164,93,.2),transparen
             lastCustomerEmail = '';
             goToStep(1);
         }
+        const welcomeSubscribeForm = document.getElementById('welcomeSubscribeForm');
+        const welcomeSubscribeEmail = document.getElementById('welcomeSubscribeEmail');
+        const welcomeSubscribeStatus = document.getElementById('welcomeSubscribeStatus');
+        document.getElementById('welcomeSubscribeBtn').addEventListener('click', () => {
+            welcomeSubscribeForm.classList.toggle('hidden');
+            welcomeSubscribeStatus.textContent = '';
+            if (!welcomeSubscribeForm.classList.contains('hidden')) welcomeSubscribeEmail.focus();
+        });
+        document.getElementById('confirmWelcomeSubscribe').addEventListener('click', async () => {
+            const email = welcomeSubscribeEmail.value.trim();
+            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+                welcomeSubscribeStatus.textContent = 'Please enter a valid email address.';
+                welcomeSubscribeEmail.focus();
+                return;
+            }
+            const button = document.getElementById('confirmWelcomeSubscribe');
+            button.disabled = true;
+            button.textContent = 'Joining…';
+            try {
+                await apiFetch('/customers/subscribe', { method: 'POST', body: JSON.stringify({ email }) });
+                welcomeSubscribeStatus.textContent = 'Thank you for subscribing to Avera updates.';
+                button.textContent = 'Subscribed';
+                button.disabled = true;
+            } catch (error) {
+                welcomeSubscribeStatus.textContent = error.message || 'Subscription could not be saved. Please try again.';
+                button.disabled = false;
+                button.textContent = 'Join';
+            }
+        });
         document.getElementById('subscribeAveraBtn').addEventListener('click', async () => {
             const button = document.getElementById('subscribeAveraBtn');
             const status = document.getElementById('subscribeAveraStatus');
