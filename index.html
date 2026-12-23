@@ -1022,6 +1022,35 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 @media(prefers-reduced-motion:no-preference){.avera-hero-copy,.avera-hero-photo{animation:averaVesperIn .8s cubic-bezier(.2,.8,.2,1) both}.avera-hero-photo{animation-delay:.12s}}
 @keyframes averaVesperIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<style id="avera-contact-visibility-and-motion">
+/* Keep every word on the dark story panel crisp and readable. */
+#contactStepScreen .avera-contact-story,
+#contactStepScreen .avera-contact-story h1,
+#contactStepScreen .avera-contact-story p,
+#contactStepScreen .avera-contact-brand,
+#contactStepScreen .avera-contact-brand small,
+#contactStepScreen .avera-contact-robot,
+#contactStepScreen .avera-contact-robot strong,
+#contactStepScreen .avera-contact-robot small { color:#fff !important; }
+#contactStepScreen .avera-contact-kicker { color:#fff !important; }
+#contactStepScreen .avera-contact-robot i { color:#f1cf83 !important; }
+#contactStepScreen .avera-contact-photo { display:block;position:relative;width:min(100%,430px);height:clamp(125px,17vw,178px);margin:22px 0 0;overflow:hidden;border:1px solid rgba(255,255,255,.35);border-radius:18px;color:#fff;text-decoration:none;box-shadow:0 14px 34px rgba(0,0,0,.24);transition:transform .9s ease,box-shadow .9s ease; }
+#contactStepScreen .avera-contact-photo img { display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.76) saturate(.88);transition:transform 1.8s cubic-bezier(.2,.7,.2,1),filter 1.2s ease; }
+#contactStepScreen .avera-contact-photo span { position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.76));color:#fff;font-size:.86rem;font-weight:750;letter-spacing:.025em; }
+#contactStepScreen .avera-contact-photo span i { margin-right:7px;color:#f1cf83; }
+#contactStepScreen .avera-contact-photo:hover { transform:translateY(-3px);box-shadow:0 20px 42px rgba(0,0,0,.3); }
+#contactStepScreen .avera-contact-photo:hover img { transform:scale(1.055);filter:brightness(.9) saturate(1); }
+#contactStepScreen { animation-duration:2.8s !important; }
+#contactStepScreen::before,#contactStepScreen::after { animation-duration:65s !important; }
+#contactStepScreen .avera-contact-form { animation-duration:20s !important; }
+#contactStepScreen .avera-contact-field input { transition-duration:.9s !important; }
+#contactStepScreen .avera-contact-form .btn-primary { transition-duration:.9s !important; }
+#contactStepScreen .avera-contact-photo { transition-duration:1.1s !important; }
+@media(max-width:760px) { #contactStepScreen .avera-contact-photo { width:100%;height:155px;margin-top:18px; } }
+@media(prefers-reduced-motion:reduce) { #contactStepScreen .avera-contact-photo,#contactStepScreen .avera-contact-photo img { transition:none !important; } }
+</style>
+
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1093,6 +1122,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
                 <div class="avera-contact-kicker">A MOMENT WITH AVERA</div>
                 <h1 id="contactTitle">About your visit.</h1>
                 <p>Your experience helps us make every visit more thoughtful. Share a few details before you begin. Your email is optional, and you can choose whether to receive updates after submitting feedback.</p>
+                <a class="avera-contact-photo" href="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=90" target="_blank" rel="noopener noreferrer" aria-label="Open Avera restaurant inspiration photo in a new tab"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85" alt="Warm, welcoming restaurant dining room"><span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> A welcoming place to gather</span></a>
                 <div class="avera-contact-robot"><i class="fas fa-robot" aria-hidden="true"></i><span><strong>Avera Guest Assistant</strong><small>Helping us understand and improve your experience.</small></span></div>
             </div>
             <form class="avera-contact-form" id="averaContactForm" novalidate>
