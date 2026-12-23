@@ -998,7 +998,6 @@ body{isolation:isolate}
                     <label style="display: block; font-weight: 600; font-size: 0.9rem; color: #1e293b; margin-bottom: 4px;">Phone Number</label>
                     <input type="tel" id="customerPhone" placeholder="+1 234 567 890" style="width: 100%; padding: 12px 16px; border: 2px solid #dce1ec; border-radius: 20px; font-size: 1rem; font-family: inherit;" />
                 </div>
-                <label class="avera-consent"><input type="checkbox" id="marketingConsent"> <span>Yes, send me special offers, free-drink invitations and restaurant updates by email. I can unsubscribe anytime.</span></label>
                 <div id="contactError" class="error-message" style="text-align: center; margin-bottom: 8px;">⚠️ Please fill in all fields.</div>
                 <button class="btn-primary" id="submitContactBtn" style="width: 100%; font-size: 1.2rem; padding: 14px 32px; margin-top: 8px;"><i class="fas fa-check"></i> Continue</button>
             </div>
@@ -1219,7 +1218,6 @@ body{isolation:isolate}
                 document.getElementById('customerName').value = '';
                 document.getElementById('customerEmail').value = '';
                 document.getElementById('customerPhone').value = '';
-                document.getElementById('marketingConsent').checked = false;
             } else if (step === 3) {
                 dom.contactStep.classList.add('hidden');
                 dom.questions.classList.remove('hidden');
