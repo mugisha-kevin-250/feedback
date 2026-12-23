@@ -2364,14 +2364,18 @@ async function seedAveraMenuCatalogue() {
   // Resolve images with limited concurrency to avoid overloading Wikimedia Commons.
   for (let offset = 0; offset < catalogue.length; offset += 5) {
     const batch = catalogue.slice(offset, offset + 5);
-    const resolved = await Promise.all(batch.map(async item => {
+    const resolved = [];
+    for (const item of batch) {
       const existing = existingByName.get(item.name.trim().toLowerCase());
       const currentImage = String(existing?.image_url || '').trim();
-      if (currentImage && !oldSharedImages.has(currentImage)) return { item, existing, image: currentImage };
+      if (currentImage && !oldSharedImages.has(currentImage)) {
+        resolved.push({ item, existing, image: currentImage });
+        continue;
+      }
       const image = await findAveraProductImage(item, usedImageUrls);
       if (image) usedImageUrls.add(image);
-      return { item, existing, image };
-    }));
+      resolved.push({ item, existing, image });
+    }
     for (const { item, existing, image } of resolved) {
       if (existing) {
         if (image && oldSharedImages.has(String(existing.image_url || '').trim())) {
