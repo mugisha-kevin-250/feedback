@@ -1,0 +1,16 @@
+{
+  "id": "/server.html",
+  "name": "Avera Server Dashboard",
+  "short_name": "Avera Server",
+  "description": "Choose a server and prepare the Avera customer feedback iPad.",
+  "start_url": "/server.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10291f",
+  "theme_color": "#10291f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/avera.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1256,8 +1256,10 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
     (function() {
         const urlParams = new URLSearchParams(window.location.search);
         const restaurantDevice = urlParams.get('device') === 'restaurant' || urlParams.get('mode') === 'restaurant';
+        const assignedServerId = urlParams.get('serverId') || '';
+        const assignedKiosk = restaurantDevice && !!assignedServerId;
         let serversLoaded = false;
-        let currentStep = restaurantDevice ? 0 : 1;
+        let currentStep = restaurantDevice && !assignedKiosk ? 0 : 1;
         let answers = {};
         let totalQuestions = 0;
         let selectedServer = null;
@@ -1690,6 +1692,20 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         }
 
         dom.startBtn.addEventListener('click', async () => {
+            if (assignedKiosk && !selectedServer) {
+                try {
+                    const activeServers = await apiFetch('/servers/active');
+                    selectedServer = (Array.isArray(activeServers) ? activeServers : []).find(server => String(server.id) === String(assignedServerId)) || null;
+                    if (!selectedServer) {
+                        await showAlertModal('This server is no longer active. Return to the Server Dashboard and choose an active server.');
+                        return;
+                    }
+                    dom.serverBadge.textContent = selectedServer.name || 'Selected server';
+                } catch (error) {
+                    await showAlertModal('Could not verify the selected server: ' + error.message);
+                    return;
+                }
+            }
             if (restaurantDevice && !selectedServer) {
                 dom.welcome.classList.add('hidden');
                 dom.serverSelect.classList.remove('hidden');
@@ -1761,7 +1777,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             document.getElementById('subscribeAveraStatus').textContent = '';
             document.getElementById('subscribeAveraBtn').disabled = false;
             document.getElementById('subscribeAveraBtn').innerHTML = '<i class="fas fa-bell"></i> Subscribe to updates';
-            answers = {}; selectedServer = null; dom.serverBadge.textContent = 'Select server';
+            answers = {}; if (!assignedKiosk) { selectedServer = null; dom.serverBadge.textContent = 'Select server'; }
             if (returnTimeout) clearTimeout(returnTimeout);
             returnTimeout = setTimeout(() => { returnTimeout = null; resetToWelcome(); }, 45000);
         }
