@@ -820,7 +820,23 @@
             *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
             #averaThreeScene { display:none; }
         }
-</style>
+
+        /* Wikimedia Commons product image finder */
+        .wiki-image-tools{border:1px solid #e8ded3;background:#fffaf5;border-radius:14px;padding:14px;margin:10px 0 16px}
+        .wiki-image-tools p{font-size:.85rem;color:#6b625b;margin:0 0 10px}
+        .wiki-image-search-row{display:flex;gap:8px;flex-wrap:wrap}
+        .wiki-image-search-row input{flex:1;min-width:180px}
+        .wiki-image-search-row button{white-space:nowrap}
+        .wiki-image-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:14px}
+        .wiki-image-result{background:#fff;border:1px solid #e8ded3;border-radius:12px;padding:9px;min-width:0}
+        .wiki-image-result img{width:100%;height:112px;object-fit:cover;border-radius:8px;background:#f1eee9}
+        .wiki-image-result small{display:block;color:#62584f;font-size:.72rem;line-height:1.35;margin:7px 0;overflow-wrap:anywhere}
+        .wiki-image-result button{width:100%;border:0;border-radius:20px;padding:7px 9px;background:var(--primary);color:white;font-weight:600;cursor:pointer}
+        .wiki-image-status{font-size:.82rem;color:#62584f;margin-top:9px}
+        .wiki-image-preview{display:none;max-width:180px;max-height:120px;object-fit:contain;border:1px solid #e8ded3;border-radius:10px;margin-top:8px;background:#fff}
+        .wiki-image-preview.visible{display:block}
+
+    </style>
     <style>
         #loginOverlay {
             position: fixed;
@@ -1199,7 +1215,15 @@ body{isolation:isolate}
 <section class="recent-card avera-menu-admin"><span class="avera-section-kicker">AVERA DIGITAL MENU</span><h2>Menu categories</h2><p>Create and manage the categories customers can browse.</p>
 <form id="menuCategoryForm" class="avera-message-form"><input type="hidden" id="menuCategoryId"><label>Category name<input id="menuCategoryName" required placeholder="Main dishes"></label><label>Description<input id="menuCategoryDescription" placeholder="Optional description"></label><div><button class="btn-add" type="submit" id="saveMenuCategory">Add category</button><button class="btn-add" type="button" id="cancelMenuCategory" hidden>Cancel</button></div></form><div id="menuCategoriesList" class="menu-admin-list"></div></section>
 <section class="recent-card avera-menu-admin"><span class="avera-section-kicker">PRODUCT CATALOGUE</span><h2>Menu products</h2><p>Add products with names, prices, descriptions and optional photos.</p>
-<form id="menuProductForm" class="avera-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Image URL (optional)<input id="menuProductImage" type="url" placeholder="https://..."></label><label><input id="menuProductAvailable" type="checkbox" checked> Available to customers</label><div><button class="btn-add" type="submit" id="saveMenuProduct">Add product</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button></div></form><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card avera-security-card"><span class="avera-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
+<form id="menuProductForm" class="avera-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Image URL (optional)<input id="menuProductImage" type="url" placeholder="https://..."></label>
+<div class="wiki-image-tools">
+  <strong><i class="fa-brands fa-wikipedia-w"></i> Find product photos</strong>
+  <p>Search Wikimedia Commons for product images, preview them, then choose one to fill the image URL. Check the displayed licence/attribution before publishing.</p>
+  <div class="wiki-image-search-row"><input id="wikiImageSearchTerm" type="search" placeholder="e.g. grilled chicken, fresh juice"><button class="btn-add" type="button" id="wikiImageSearchBtn">Search images</button></div>
+  <div id="wikiImageSearchStatus" class="wiki-image-status" aria-live="polite"></div>
+  <div id="wikiImageResults" class="wiki-image-results"></div>
+  <img id="menuProductImagePreview" class="wiki-image-preview" alt="Selected product image preview">
+</div><label><input id="menuProductAvailable" type="checkbox" checked> Available to customers</label><div><button class="btn-add" type="submit" id="saveMenuProduct">Add product</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button></div></form><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card avera-security-card"><span class="avera-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
 <form id="adminCredentialsForm" class="avera-message-form"><label>Current password<input type="password" id="adminCurrentPassword" autocomplete="current-password" required></label>
 <label>New administrator email (optional)<input type="email" id="adminNewEmail" autocomplete="email" placeholder="new-email@example.com"></label>
 <label>New password (optional)<input type="password" id="adminNewPassword" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
@@ -1537,12 +1561,60 @@ body{isolation:isolate}
           document.getElementById('menuProductsList').innerHTML=menuAdminProducts.length?menuAdminProducts.map(p=>'<div class="menu-admin-row"><div><strong>'+escapeHtml(p.name)+' · '+Number(p.price).toLocaleString()+' RWF</strong><small>'+escapeHtml((menuAdminCategories.find(c=>c.id===p.category_id)||{}).name||'')+' · '+(p.available?'Available':'Hidden')+'</small></div><div class="menu-admin-actions"><button type="button" data-prod-edit="'+escapeHtml(p.id)+'">Edit</button><button type="button" class="delete" data-prod-del="'+escapeHtml(p.id)+'">Delete</button></div></div>').join(''):'<div class="menu-admin-empty">No products yet.</div>';
           document.querySelectorAll('[data-cat-edit]').forEach(b=>b.onclick=()=>{const c=menuAdminCategories.find(x=>x.id===b.dataset.catEdit);document.getElementById('menuCategoryId').value=c.id;document.getElementById('menuCategoryName').value=c.name;document.getElementById('menuCategoryDescription').value=c.description||'';document.getElementById('saveMenuCategory').textContent='Save category';document.getElementById('cancelMenuCategory').hidden=false;});
           document.querySelectorAll('[data-cat-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this category? Products must be moved or deleted first.'))return;try{await apiFetch('/admin/menu/categories/'+encodeURIComponent(b.dataset.catDel),{method:'DELETE'});await renderMenuAdmin();showToast('Category deleted','success')}catch(e){showToast(e.message,'error')}});
-          document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>{const p=menuAdminProducts.find(x=>x.id===b.dataset.prodEdit);document.getElementById('menuProductId').value=p.id;document.getElementById('menuProductName').value=p.name;document.getElementById('menuProductPrice').value=p.price;document.getElementById('menuProductCategory').value=p.category_id;document.getElementById('menuProductDescription').value=p.description||'';document.getElementById('menuProductImage').value=p.image_url||'';document.getElementById('menuProductAvailable').checked=p.available!==false;document.getElementById('saveMenuProduct').textContent='Save product';document.getElementById('cancelMenuProduct').hidden=false;});
+          document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>{const p=menuAdminProducts.find(x=>x.id===b.dataset.prodEdit);document.getElementById('menuProductId').value=p.id;document.getElementById('menuProductName').value=p.name;document.getElementById('menuProductPrice').value=p.price;document.getElementById('menuProductCategory').value=p.category_id;document.getElementById('menuProductDescription').value=p.description||'';document.getElementById('menuProductImage').value=p.image_url||'';updateProductImagePreview(p.image_url||'');document.getElementById('menuProductAvailable').checked=p.available!==false;document.getElementById('saveMenuProduct').textContent='Save product';document.getElementById('cancelMenuProduct').hidden=false;});
           document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product?'))return;try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodDel),{method:'DELETE'});await renderMenuAdmin();showToast('Product deleted','success')}catch(e){showToast(e.message,'error')}});
         }
         function resetMenuCategory(){document.getElementById('menuCategoryForm').reset();document.getElementById('menuCategoryId').value='';document.getElementById('saveMenuCategory').textContent='Add category';document.getElementById('cancelMenuCategory').hidden=true}
-        function resetMenuProduct(){document.getElementById('menuProductForm').reset();document.getElementById('menuProductId').value='';document.getElementById('menuProductAvailable').checked=true;document.getElementById('saveMenuProduct').textContent='Add product';document.getElementById('cancelMenuProduct').hidden=true}
+        function resetMenuProduct(){document.getElementById('menuProductForm').reset();updateProductImagePreview('');wikiResults.replaceChildren();wikiSearchStatus.textContent='';wikiSearchInput.value='';document.getElementById('menuProductId').value='';document.getElementById('menuProductAvailable').checked=true;document.getElementById('saveMenuProduct').textContent='Add product';document.getElementById('cancelMenuProduct').hidden=true}
         document.getElementById('menuCategoryForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuCategoryId').value;const body={name:document.getElementById('menuCategoryName').value,description:document.getElementById('menuCategoryDescription').value};try{await apiFetch('/admin/menu/categories'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuCategory();await renderMenuAdmin();showToast('Category saved','success')}catch(err){showToast(err.message,'error')}});
+
+        // Search Wikimedia Commons directly from the admin product form. No API key is required.
+        const wikiSearchButton = document.getElementById('wikiImageSearchBtn');
+        const wikiSearchInput = document.getElementById('wikiImageSearchTerm');
+        const wikiSearchStatus = document.getElementById('wikiImageSearchStatus');
+        const wikiResults = document.getElementById('wikiImageResults');
+        const productImageInput = document.getElementById('menuProductImage');
+        const productImagePreview = document.getElementById('menuProductImagePreview');
+        function updateProductImagePreview(url) {
+          if (url) { productImagePreview.src = url; productImagePreview.classList.add('visible'); }
+          else { productImagePreview.removeAttribute('src'); productImagePreview.classList.remove('visible'); }
+        }
+        productImageInput.addEventListener('input',()=>updateProductImagePreview(productImageInput.value.trim()));
+        wikiSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchWikiProductImages();}});
+        wikiSearchButton.addEventListener('click',searchWikiProductImages);
+        async function searchWikiProductImages(){
+          const term=wikiSearchInput.value.trim() || document.getElementById('menuProductName').value.trim();
+          if(!term){wikiSearchStatus.textContent='Enter a product name or search phrase first.';return;}
+          wikiSearchButton.disabled=true;wikiSearchButton.textContent='Searching…';wikiSearchStatus.textContent='Searching Wikimedia Commons…';wikiResults.replaceChildren();
+          try{
+            const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:term+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'480',format:'json',origin:'*'});
+            const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{headers:{Accept:'application/json'}});
+            if(!response.ok)throw new Error('Wikimedia image search is temporarily unavailable.');
+            const data=await response.json();
+            const pages=Object.values(data.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+            if(!pages.length){wikiSearchStatus.textContent='No matching images found. Try a shorter or more general search.';return;}
+            wikiSearchStatus.textContent=pages.length+' image results. Select a photo to use it in this product.';
+            pages.forEach(page=>{
+              const info=page.imageinfo?.[0];if(!info)return;
+              const imageUrl=info.thumburl||info.url;if(!imageUrl)return;
+              const meta=info.extmetadata||{};
+              const plain=value=>String(value?.value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+              const card=document.createElement('article');card.className='wiki-image-result';
+              const img=document.createElement('img');img.src=imageUrl;img.alt=page.title||'Wikimedia Commons image';img.loading='lazy';img.referrerPolicy='no-referrer';
+              img.onerror=()=>{card.remove();};
+              const title=document.createElement('small');title.textContent=(page.title||'Image').replace(/^File:/,'');
+              const licence=document.createElement('small');licence.textContent='Licence: '+(plain(meta.LicenseShortName)||'See source page');
+              const artist=document.createElement('small');artist.textContent='Credit: '+(plain(meta.Artist)||plain(meta.Credit)||'See source page');
+              const source=document.createElement('a');source.href=info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent(page.title||''));source.target='_blank';source.rel='noopener noreferrer';source.textContent='View source and licence';source.style.cssText='display:block;font-size:.72rem;margin:4px 0 8px;color:#80563f;overflow-wrap:anywhere';
+              const choose=document.createElement('button');choose.type='button';choose.textContent='Use this image';
+              choose.addEventListener('click',()=>{productImageInput.value=imageUrl;updateProductImagePreview(imageUrl);wikiSearchStatus.textContent='Image URL selected. Save the product to publish it.';});
+              card.append(img,title,licence,artist,source,choose);wikiResults.append(card);
+            });
+            if(!wikiResults.children.length)wikiSearchStatus.textContent='No usable image previews were returned. Try another search.';
+          }catch(error){wikiSearchStatus.textContent=error.message||'Could not search images. Please try again.';}
+          finally{wikiSearchButton.disabled=false;wikiSearchButton.textContent='Search images';}
+        }
+
         document.getElementById('menuProductForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuProductId').value;const body={name:document.getElementById('menuProductName').value,price:Number(document.getElementById('menuProductPrice').value),category_id:document.getElementById('menuProductCategory').value,description:document.getElementById('menuProductDescription').value,image_url:document.getElementById('menuProductImage').value,available:document.getElementById('menuProductAvailable').checked};try{await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuProduct();await renderMenuAdmin();showToast('Product saved','success')}catch(err){showToast(err.message,'error')}});
         document.getElementById('cancelMenuCategory').addEventListener('click',resetMenuCategory);document.getElementById('cancelMenuProduct').addEventListener('click',resetMenuProduct);
         // ---- Dashboard ----
