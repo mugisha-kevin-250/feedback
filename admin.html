@@ -2200,37 +2200,5 @@ body{isolation:isolate}
 })();
 </script>
 
-<script id="avera-three-background">
-(function(){
- const canvas=document.getElementById('averaThreeScene');
- if(!canvas||!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let renderer,scene,camera,raf=0,objects=[],pointer={x:0,y:0},target={x:0,y:0},last=0;
- function fallback(){
-  const ctx=canvas.getContext('2d');if(!ctx)return;
-  let w=0,h=0,dpr=1,pts=[];
-  function size(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width='100%';canvas.style.height='100%';ctx.setTransform(dpr,0,0,dpr,0,0);pts=Array.from({length:w<650?22:42},()=>({x:Math.random()*w,y:Math.random()*h,r:2.5+Math.random()*4.5,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,c:['#c9a45f','#d58c68','#78a18b'][Math.floor(Math.random()*3)]}))}
-  function draw(){if(document.hidden){raf=0;return}ctx.clearRect(0,0,w,h);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=.65;ctx.fill()});ctx.globalAlpha=1;raf=requestAnimationFrame(draw)}
-  size();draw();addEventListener('resize',size,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf)draw()});
- }
- function startThree(){
-  if(!window.THREE){fallback();return}
-  try{
-   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=34;
-   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:innerWidth>700,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);
-   const palette=[0xc9a45f,0xd58c68,0x78a18b],count=innerWidth<650?22:40;
-   const geometry=new THREE.SphereGeometry(.13,12,10);
-   for(let n=0;n<count;n++){
-    const material=new THREE.MeshBasicMaterial({color:palette[n%palette.length],transparent:true,opacity:.55+Math.random()*.25});
-    const mesh=new THREE.Mesh(geometry,material);mesh.position.set((Math.random()-.5)*48,(Math.random()-.5)*30,(Math.random()-.5)*10);
-    mesh.userData={vx:(Math.random()-.5)*.009,vy:(Math.random()-.5)*.009,phase:Math.random()*6.28,scale:.7+Math.random()*1.8};mesh.scale.setScalar(mesh.userData.scale);scene.add(mesh);objects.push(mesh);
-   }
-   function draw(t){if(document.hidden){raf=0;return}const dt=Math.min((t-last||16)/16,2);last=t;target.x+=(pointer.x-target.x)*.025;target.y+=(pointer.y-target.y)*.025;scene.rotation.y=target.x*.05;scene.rotation.x=-target.y*.035;objects.forEach(o=>{o.position.x+=o.userData.vx*dt;o.position.y+=o.userData.vy*dt;o.userData.phase+=.012*dt;o.position.z+=Math.sin(o.userData.phase)*.0015;if(o.position.x>25)o.position.x=-25;if(o.position.x< -25)o.position.x=25;if(o.position.y>17)o.position.y=-17;if(o.position.y< -17)o.position.y=17});renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
-   function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-   addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>{pointer.x=(e.clientX/innerWidth-.5)*2;pointer.y=(e.clientY/innerHeight-.5)*2},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else if(!document.hidden&&!raf){last=0;raf=requestAnimationFrame(draw)}});raf=requestAnimationFrame(draw);
-  }catch(_){fallback()}
- }
- const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';script.async=true;script.onload=startThree;script.onerror=fallback;document.head.appendChild(script);
-})();
-</script>
 </body>
 </html>
