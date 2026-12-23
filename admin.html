@@ -1255,6 +1255,12 @@ body{isolation:isolate}
 <section class="recent-card avera-menu-admin"><span class="avera-section-kicker">AVERA DIGITAL MENU</span><h2>Menu categories</h2><p>Create and manage the categories customers can browse.</p>
 <form id="menuCategoryForm" class="avera-message-form"><input type="hidden" id="menuCategoryId"><label>Category name<input id="menuCategoryName" required placeholder="Main dishes"></label><label>Description<input id="menuCategoryDescription" placeholder="Optional description"></label><div><button class="btn-add" type="submit" id="saveMenuCategory">Add category</button><button class="btn-add" type="button" id="cancelMenuCategory" hidden>Cancel</button></div></form><div id="menuCategoriesList" class="menu-admin-list"></div></section>
 <section class="recent-card avera-menu-admin"><span class="avera-section-kicker">PRODUCT CATALOGUE</span><h2>Menu products</h2><p>Add products with names, prices, descriptions and optional photos.</p>
+<div class="avera-catalogue-import" style="margin:14px 0 18px;padding:16px;border:1px solid #dce8df;border-radius:14px;background:#f7fbf8">
+  <strong style="display:block;color:#204b35;margin-bottom:5px">Restaurant starter catalogue · 200 products</strong>
+  <p style="margin:0 0 12px;color:#52675a;font-size:.88rem">Import suggested RWF prices and product descriptions. Only photos verified at 1920 × 1080 pixels or higher are accepted. Products without qualifying photos are skipped. You can change each price later using that product’s Edit button.</p>
+  <button class="btn-add" type="button" id="importStarterCatalogueBtn"><i class="fas fa-cloud-download-alt"></i> Import 200 starter products</button>
+  <div id="starterCatalogueImportStatus" role="status" aria-live="polite" style="margin-top:9px;color:#52675a;font-size:.86rem"></div>
+</div>
 <form id="menuProductForm" class="avera-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Image URL (optional)<input id="menuProductImage" type="url" placeholder="https://..."></label>
 <div class="wiki-image-tools">
   <strong>Find product photos</strong>
@@ -1604,6 +1610,27 @@ body{isolation:isolate}
           document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>{const p=menuAdminProducts.find(x=>x.id===b.dataset.prodEdit);document.getElementById('menuProductId').value=p.id;document.getElementById('menuProductName').value=p.name;document.getElementById('menuProductPrice').value=p.price;document.getElementById('menuProductCategory').value=p.category_id;document.getElementById('menuProductDescription').value=p.description||'';document.getElementById('menuProductImage').value=p.image_url||'';updateProductImagePreview(p.image_url||'');document.getElementById('menuProductAvailable').checked=p.available!==false;document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish changes';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=false;});
           document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product?'))return;try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodDel),{method:'DELETE'});await renderMenuAdmin();showToast('Product deleted','success')}catch(e){showToast(e.message,'error')}});
         }
+        const starterCatalogueButton = document.getElementById('importStarterCatalogueBtn');
+        const starterCatalogueStatus = document.getElementById('starterCatalogueImportStatus');
+        starterCatalogueButton.addEventListener('click', async () => {
+          if (!confirm('Import the starter restaurant catalogue? Existing products will be kept. Products without verified Full HD images will be skipped.')) return;
+          starterCatalogueButton.disabled = true;
+          starterCatalogueButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding and checking Full HD photos…';
+          starterCatalogueStatus.textContent = 'Searching for qualifying product photos. This may take a few minutes. Please keep this page open.';
+          try {
+            const result = await apiFetch('/admin/menu/import-starter-catalogue', {method:'POST',body:JSON.stringify({})});
+            await renderMenuAdmin();
+            starterCatalogueStatus.textContent = result.message + ' Already present: ' + result.alreadyPresent + '. Skipped: ' + result.skipped + '.';
+            showToast(result.inserted + ' Full HD products imported', 'success');
+          } catch (error) {
+            starterCatalogueStatus.textContent = error.message || 'Catalogue import failed. Please try again.';
+            showToast(starterCatalogueStatus.textContent, 'error');
+          } finally {
+            starterCatalogueButton.disabled = false;
+            starterCatalogueButton.innerHTML = '<i class="fas fa-cloud-download-alt"></i> Import 200 starter products';
+          }
+        });
+
         function resetMenuCategory(){document.getElementById('menuCategoryForm').reset();document.getElementById('menuCategoryId').value='';document.getElementById('saveMenuCategory').textContent='Add category';document.getElementById('cancelMenuCategory').hidden=true}
         function resetMenuProduct(){document.getElementById('menuProductForm').reset();updateProductImagePreview('');wikiResults.replaceChildren();wikiSearchStatus.textContent='';wikiSearchInput.value='';document.getElementById('menuProductId').value='';document.getElementById('menuProductAvailable').checked=true;document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish product';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=true}
         document.getElementById('menuCategoryForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuCategoryId').value;const body={name:document.getElementById('menuCategoryName').value,description:document.getElementById('menuCategoryDescription').value};try{await apiFetch('/admin/menu/categories'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuCategory();await renderMenuAdmin();showToast('Category saved','success')}catch(err){showToast(err.message,'error')}});
