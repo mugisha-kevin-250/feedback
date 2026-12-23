@@ -1865,6 +1865,24 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             }
         });
 
+        // Shared startup payload: preload menu + feedback data once on the welcome page.
+        // sessionStorage keeps it available when the customer opens the menu in this tab.
+        const AVERA_STARTUP_CACHE_KEY = 'avera-startup-data-v1';
+        async function preloadMenuData() {
+            const [categories, products, activeServers] = await Promise.all([
+                apiFetch('/menu/categories'),
+                apiFetch('/menu/products'),
+                apiFetch('/servers/active')
+            ]);
+            if (!Array.isArray(categories) || !Array.isArray(products) || !Array.isArray(activeServers)) {
+                throw new Error('Menu data is incomplete.');
+            }
+            const payload = { categories, products, activeServers, loadedAt: Date.now() };
+            try { sessionStorage.setItem(AVERA_STARTUP_CACHE_KEY, JSON.stringify(payload)); }
+            catch (storageError) { console.warn('Could not cache menu data for this tab:', storageError); }
+            return payload;
+        }
+
         // Keep the branded loader fixed on screen until API data, fonts and
         // the welcome artwork are ready. Never reveal a partially-built page.
         (async function bootstrapFeedbackApp(){
@@ -1874,7 +1892,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
             try {
                 setLoadingMessage('Loading feedback questions…');
-                const tasks = [loadQuestions(false)];
+                const tasks = [loadQuestions(false), preloadMenuData()];
                 if (restaurantDevice) tasks.push(loadServers(false));
                 await Promise.all(tasks);
 
