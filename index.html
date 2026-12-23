@@ -1612,7 +1612,7 @@ body{isolation:isolate}
   document.body.insertBefore(canvas,document.body.firstChild);
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
   let w=0,h=0,dpr=1,particles=[],raf=0,last=0;
-  const palette=['rgba(36,91,69,.30)','rgba(201,111,69,.26)','rgba(214,168,75,.34)'];
+  const palette=['rgba(36,91,69,.46)','rgba(201,111,69,.40)','rgba(214,168,75,.48)'];
   function resize(){
     dpr=Math.min(window.devicePixelRatio||1,1.5);w=window.innerWidth;h=window.innerHeight;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -1620,8 +1620,8 @@ body{isolation:isolate}
     const count=Math.min(w<640?34:68,Math.max(22,Math.floor(w*h/19000)));
     particles=Array.from({length:count},()=>({
       x:Math.random()*w,y:Math.random()*h,
-      vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,
-      r:Math.random()*1.65+.75,
+      vx:(Math.random()-.5)*.58,vy:(Math.random()-.5)*.58,
+      r:Math.random()*2.1+1.05,
       color:palette[Math.floor(Math.random()*palette.length)],
       phase:Math.random()*Math.PI*2
     }));
