@@ -2268,19 +2268,18 @@ app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
 // Avera digital menu API. Public reads; admin-only writes.
 function menuPublicShape(doc) { return { id: String(doc._id || doc.id), name: doc.name, description: doc.description || '', price: Number(doc.price || 0), category_id: String(doc.category_id || ''), image_url: doc.image_url || '', available: doc.available !== false }; }
 function menuIdFilter(id) { return mongoose.Types.ObjectId.isValid(id) ? { _id: new mongoose.Types.ObjectId(id) } : { _id: id }; }
-app.get('/api/menu/categories', async (req,res) => { try { const rows = isMongoConnected ? await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray() : (fallbackData?.menuCategories || []).filter(x=>x.active!==false); res.json(rows.map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
-app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false}}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
+app.get('/api/menu/categories', async (req,res) => { try { const visibleProducts = isMongoConnected ? await mongoose.connection.db.collection('menu_products').find({available:{$ne:false},image_url:/^https:\/\//i},{projection:{category_id:1}}).toArray() : (fallbackData?.menuProducts||[]).filter(p=>p.available!==false&&/^https:\/\//i.test(String(p.image_url||''))); const ids=new Set(visibleProducts.map(p=>String(p.category_id||''))); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]).filter(x=>x.active!==false); res.json(rows.filter(x=>ids.has(String(x._id||x.id))).map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
+app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false},image_url:/^https:\/\//i}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&/^https:\/\//i.test(String(x.image_url||''))&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
 app.get('/api/admin/menu/categories',authenticateToken,async(req,res)=>{try{const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]);res.json(rows.map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||'',active:x.active!==false})));}catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});}});
 app.post('/api/admin/menu/categories',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim();if(!name)return res.status(400).json({error:'Category name is required'});try{const d={name,description:String(req.body.description||'').trim(),active:true,created_at:new Date(),updated_at:new Date()};if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_categories').insertOne(d);d._id=r.insertedId;}else{d.id=generateId();fallbackData.menuCategories||=[];fallbackData.menuCategories.push(d);saveFallbackDataToFile();}res.status(201).json({id:String(d._id||d.id),name:d.name,description:d.description,active:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to create category'});}});
 app.put('/api/admin/menu/categories/:id',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim();if(!name)return res.status(400).json({error:'Category name is required'});try{const u={name,description:String(req.body.description||'').trim(),updated_at:new Date()};if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_categories').findOneAndUpdate(menuIdFilter(req.params.id),{$set:u},{returnDocument:'after'});if(!r.value)return res.status(404).json({error:'Category not found'});res.json({id:String(r.value._id),name:r.value.name,description:r.value.description||'',active:r.value.active!==false});}else{const x=(fallbackData.menuCategories||[]).find(v=>String(v.id)===req.params.id);if(!x)return res.status(404).json({error:'Category not found'});Object.assign(x,u);saveFallbackDataToFile();res.json({id:x.id,name:x.name,description:x.description,active:x.active!==false});}}catch(e){console.error(e);res.status(500).json({error:'Failed to update category'});}});
 app.delete('/api/admin/menu/categories/:id',authenticateToken,async(req,res)=>{try{if(isMongoConnected){const db=mongoose.connection.db,id=req.params.id;const cat=await db.collection('menu_categories').findOne(menuIdFilter(id));if(!cat)return res.status(404).json({error:'Category not found'});let linked=await db.collection('menu_products').countDocuments({category_id:id});if(mongoose.Types.ObjectId.isValid(id))linked+=await db.collection('menu_products').countDocuments({category_id:new mongoose.Types.ObjectId(id)});if(linked)return res.status(409).json({error:'Move or delete products in this category first.'});await db.collection('menu_categories').deleteOne(menuIdFilter(id));}else{const rows=fallbackData.menuCategories||[],idx=rows.findIndex(x=>String(x.id)===req.params.id);if(idx<0)return res.status(404).json({error:'Category not found'});if((fallbackData.menuProducts||[]).some(x=>String(x.category_id)===req.params.id))return res.status(409).json({error:'Move or delete products in this category first.'});rows.splice(idx,1);saveFallbackDataToFile();}res.json({success:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to delete category'});}});
 app.get('/api/admin/menu/products',authenticateToken,async(req,res)=>{res.set('Cache-Control','no-store, no-cache, must-revalidate');try{const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find({}).sort({name:1}).toArray():(fallbackData?.menuProducts||[]);res.json(rows.map(menuPublicShape));}catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});}});
-app.post('/api/admin/menu/products',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim(),price=Number(req.body.price),category_id=String(req.body.category_id||'').trim();if(!name||!Number.isFinite(price)||price<0||!category_id)return res.status(400).json({error:'Enter a product name, valid price and category.'});try{const d={name,price,category_id,description:String(req.body.description||'').trim(),image_url:String(req.body.image_url||'').trim(),available:req.body.available!==false,created_at:new Date(),updated_at:new Date()};if(isMongoConnected){if(!await mongoose.connection.db.collection('menu_categories').findOne(menuIdFilter(category_id)))return res.status(400).json({error:'Choose an existing category.'});const r=await mongoose.connection.db.collection('menu_products').insertOne(d);d._id=r.insertedId;}else{if(!(fallbackData.menuCategories||[]).some(x=>String(x.id)===category_id))return res.status(400).json({error:'Choose an existing category.'});d.id=generateId();fallbackData.menuProducts||=[];fallbackData.menuProducts.push(d);saveFallbackDataToFile();}res.status(201).json(menuPublicShape(d));}catch(e){console.error(e);res.status(500).json({error:'Failed to create product'});}});
-app.put('/api/admin/menu/products/:id',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim(),price=Number(req.body.price),category_id=String(req.body.category_id||'').trim();if(!name||!Number.isFinite(price)||price<0||!category_id)return res.status(400).json({error:'Enter a product name, valid price and category.'});try{const u={name,price,category_id,description:String(req.body.description||'').trim(),image_url:String(req.body.image_url||'').trim(),available:req.body.available!==false,updated_at:new Date()};if(isMongoConnected){if(!await mongoose.connection.db.collection('menu_categories').findOne(menuIdFilter(category_id)))return res.status(400).json({error:'Choose an existing category.'});const r=await mongoose.connection.db.collection('menu_products').findOneAndUpdate(menuIdFilter(req.params.id),{$set:u},{returnDocument:'after'});if(!r.value)return res.status(404).json({error:'Product not found'});res.json(menuPublicShape(r.value));}else{const x=(fallbackData.menuProducts||[]).find(v=>String(v.id)===req.params.id);if(!x)return res.status(404).json({error:'Product not found'});Object.assign(x,u);saveFallbackDataToFile();res.json(menuPublicShape(x));}}catch(e){console.error(e);res.status(500).json({error:'Failed to update product'});}});
+app.post('/api/admin/menu/products',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim(),price=Number(req.body.price),category_id=String(req.body.category_id||'').trim(),image_url=String(req.body.image_url||'').trim();if(!name||!Number.isFinite(price)||price<0||!category_id||!/^https:\/\//i.test(image_url))return res.status(400).json({error:'A product name, valid price, category and HTTPS product image are required. Products without images cannot be saved.'});try{const d={name,price,category_id,description:String(req.body.description||'').trim(),image_url,available:req.body.available!==false,created_at:new Date(),updated_at:new Date()};if(isMongoConnected){if(!await mongoose.connection.db.collection('menu_categories').findOne(menuIdFilter(category_id)))return res.status(400).json({error:'Choose an existing category.'});const r=await mongoose.connection.db.collection('menu_products').insertOne(d);d._id=r.insertedId;}else{if(!(fallbackData.menuCategories||[]).some(x=>String(x.id)===category_id))return res.status(400).json({error:'Choose an existing category.'});d.id=generateId();fallbackData.menuProducts||=[];fallbackData.menuProducts.push(d);saveFallbackDataToFile();}res.status(201).json(menuPublicShape(d));}catch(e){console.error(e);res.status(500).json({error:'Failed to create product'});}});
+app.put('/api/admin/menu/products/:id',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim(),price=Number(req.body.price),category_id=String(req.body.category_id||'').trim(),image_url=String(req.body.image_url||'').trim();if(!name||!Number.isFinite(price)||price<0||!category_id||!/^https:\/\//i.test(image_url))return res.status(400).json({error:'A product name, valid price, category and HTTPS product image are required. Products without images cannot be saved.'});try{const u={name,price,category_id,description:String(req.body.description||'').trim(),image_url,available:req.body.available!==false,updated_at:new Date()};if(isMongoConnected){if(!await mongoose.connection.db.collection('menu_categories').findOne(menuIdFilter(category_id)))return res.status(400).json({error:'Choose an existing category.'});const r=await mongoose.connection.db.collection('menu_products').findOneAndUpdate(menuIdFilter(req.params.id),{$set:u},{returnDocument:'after'});if(!r.value)return res.status(404).json({error:'Product not found'});res.json(menuPublicShape(r.value));}else{const x=(fallbackData.menuProducts||[]).find(v=>String(v.id)===req.params.id);if(!x)return res.status(404).json({error:'Product not found'});Object.assign(x,u);saveFallbackDataToFile();res.json(menuPublicShape(x));}}catch(e){console.error(e);res.status(500).json({error:'Failed to update product'});}});
 app.delete('/api/admin/menu/products/:id',authenticateToken,async(req,res)=>{try{if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_products').deleteOne(menuIdFilter(req.params.id));if(!r.deletedCount)return res.status(404).json({error:'Product not found'});}else{const rows=fallbackData.menuProducts||[],idx=rows.findIndex(x=>String(x.id)===req.params.id);if(idx<0)return res.status(404).json({error:'Product not found'});rows.splice(idx,1);saveFallbackDataToFile();}res.json({success:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to delete product'});}});
-app.patch('/api/admin/menu/products/:id/publish',authenticateToken,async(req,res)=>{try{const available=req.body.available===true;if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_products').updateOne(menuIdFilter(req.params.id),{$set:{available,updated_at:new Date()}});if(!r.matchedCount)return res.status(404).json({error:'Product not found'});}else{const p=(fallbackData.menuProducts||[]).find(x=>String(x.id)===req.params.id);if(!p)return res.status(404).json({error:'Product not found'});p.available=available;p.updated_at=new Date();saveFallbackDataToFile();}res.json({success:true,available});}catch(e){console.error(e);res.status(500).json({error:'Failed to publish product'});}});
-app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)=>{try{let changed=0,total=0,visible=0;if(isMongoConnected){const products=mongoose.connection.db.collection('menu_products');const result=await products.updateMany({available:{$ne:true}},{$set:{available:true,updated_at:new Date()}});changed=result.modifiedCount||0;total=await products.countDocuments({});visible=await products.countDocuments({available:{$ne:false}});}else{const rows=fallbackData.menuProducts||[];for(const p of rows){if(p.available!==true){p.available=true;p.updated_at=new Date();changed++;}}saveFallbackDataToFile();total=rows.length;visible=rows.filter(p=>p.available!==false).length;}res.json({success:true,published:visible,changed,total,visible,message:visible+' products are currently available to customers.'});}catch(e){console.error(e);res.status(500).json({error:'Failed to publish menu products'});}});
-
+app.patch('/api/admin/menu/products/:id/publish',authenticateToken,async(req,res)=>{try{const available=req.body.available===true;if(isMongoConnected){const products=mongoose.connection.db.collection('menu_products');const product=await products.findOne(menuIdFilter(req.params.id));if(!product)return res.status(404).json({error:'Product not found'});if(available&&!/^https:\/\//i.test(String(product.image_url||'')))return res.status(400).json({error:'Add a product image before publishing.'});await products.updateOne({_id:product._id},{$set:{available,updated_at:new Date()}});}else{const p=(fallbackData.menuProducts||[]).find(x=>String(x.id)===req.params.id);if(!p)return res.status(404).json({error:'Product not found'});if(available&&!/^https:\/\//i.test(String(p.image_url||'')))return res.status(400).json({error:'Add a product image before publishing.'});p.available=available;p.updated_at=new Date();saveFallbackDataToFile();}res.json({success:true,available});}catch(e){console.error(e);res.status(500).json({error:'Failed to publish product'});}});
+app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)=>{try{let changed=0,total=0,visible=0;if(isMongoConnected){const products=mongoose.connection.db.collection('menu_products');const validImage={image_url:/^https:\/\//i};const result=await products.updateMany({available:{$ne:true},...validImage},{$set:{available:true,updated_at:new Date()}});changed=result.modifiedCount||0;total=await products.countDocuments({});visible=await products.countDocuments({available:{$ne:false},...validImage});}else{const rows=fallbackData.menuProducts||[];for(const p of rows){if(/^https:\/\//i.test(String(p.image_url||''))&&p.available!==true){p.available=true;p.updated_at=new Date();changed++;}}for(const p of rows){if(!/^https:\/\//i.test(String(p.image_url||'')))p.available=false;}saveFallbackDataToFile();total=rows.length;visible=rows.filter(p=>p.available!==false&&/^https:\/\//i.test(String(p.image_url||''))).length;}res.json({success:true,published:visible,changed,total,visible,message:visible+' products with images are currently available to customers.'});}catch(e){console.error(e);res.status(500).json({error:'Failed to publish menu products'});}});
 
 // Idempotently populate the live menu with the complete Avera starter catalogue.
  // Existing products are preserved; only missing catalogue entries are inserted.
@@ -2339,53 +2338,58 @@ async function seedAveraMenuCatalogue() {
   const db = isMongoConnected ? mongoose.connection.db : null;
   const categories = isMongoConnected ? db.collection('menu_categories') : null;
   const products = isMongoConnected ? db.collection('menu_products') : null;
-  const categoryRows = isMongoConnected ? await categories.find({}).toArray() : (fallbackData.menuCategories ||= []);
-  const categoryMap = new Map(categoryRows.map(c => [String(c.name||'').trim().toLowerCase(),String(c._id||c.id)]));
-  for (const item of catalogue) {
-    const key=item.category.toLowerCase();
-    if (!categoryMap.has(key)) {
-      const doc={name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now};
-      if (isMongoConnected) { const r=await categories.insertOne(doc); categoryMap.set(key,String(r.insertedId)); }
-      else { doc.id=generateId(); fallbackData.menuCategories.push(doc); categoryMap.set(key,String(doc.id)); }
-    }
-  }
-
   const rows = isMongoConnected ? await products.find({}).toArray() : (fallbackData.menuProducts ||= []);
   const byName = new Map(rows.map(p=>[String(p.name||'').trim().toLowerCase(),p]));
-  const used = new Set();
-  let inserted=0, updatedImages=0, missingImages=0, duplicateImagesReplaced=0;
-  // Reconcile every catalogue item. Only the first occurrence of an image is retained.
+  const categoryRows = isMongoConnected ? await categories.find({}).toArray() : (fallbackData.menuCategories ||= []);
+  const categoryMap = new Map(categoryRows.map(c => [String(c.name||'').trim().toLowerCase(),String(c._id||c.id)]));
+  // Reserve images used by non-catalogue products so catalogue items cannot reuse them.
+  const catalogueNames = new Set(catalogue.map(x=>x.name.trim().toLowerCase()));
+  const used = new Set(rows.filter(p=>!catalogueNames.has(String(p.name||'').trim().toLowerCase()) && /^https:\/\//i.test(String(p.image_url||''))).map(p=>String(p.image_url).trim()));
+  let inserted=0, updatedImages=0, missingImages=0, duplicateImagesReplaced=0, hiddenWithoutImages=0;
   for (const item of catalogue) {
     const existing=byName.get(item.name.trim().toLowerCase());
     const current=String(existing?.image_url||'').trim();
     const duplicate=!!current && used.has(current);
-    let image=(!current || duplicate || legacySharedImages.has(current)) ? '' : current;
+    let image=(!current || duplicate || legacySharedImages.has(current) || !/^https:\/\//i.test(current)) ? '' : current;
     if (duplicate) duplicateImagesReplaced++;
     if (image) used.add(image);
     if (!image) {
       image=await findAveraProductImage(item,used);
       if (image) used.add(image);
     }
-    if (existing) {
-      if (image !== current) {
-        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{image_url:image,updated_at:now}});
-        else existing.image_url=image;
-        updatedImages++;
+    if (!image) {
+      missingImages++;
+      if (existing && existing.available !== false) {
+        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{available:false,updated_at:now}});
+        else existing.available=false;
+        hiddenWithoutImages++;
       }
-      if (!image) missingImages++;
+      continue;
+    }
+    const key=item.category.trim().toLowerCase();
+    if (!categoryMap.has(key)) {
+      const doc={name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now};
+      if (isMongoConnected) { const r=await categories.insertOne(doc); categoryMap.set(key,String(r.insertedId)); }
+      else { doc.id=generateId(); fallbackData.menuCategories.push(doc); categoryMap.set(key,String(doc.id)); }
+    }
+    if (existing) {
+      const update={image_url:image,updated_at:now};
+      if (existing.available===false) update.available=true;
+      if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:update});
+      else Object.assign(existing,update);
+      if (image !== current) updatedImages++;
       continue;
     }
     const doc={name:item.name.trim(),description:item.description,price:item.price,
-      category_id:categoryMap.get(item.category.toLowerCase()),image_url:image||'',
-      available:true,created_at:now,updated_at:now};
+      category_id:categoryMap.get(key),image_url:image,available:true,created_at:now,updated_at:now};
     if (isMongoConnected) await products.insertOne(doc);
     else { doc.id=generateId(); fallbackData.menuProducts.push(doc); }
     inserted++;
-    if (!image) missingImages++;
   }
+  // Hide any catalogue record with no usable image, and keep empty categories out of the public menu.
   if (!isMongoConnected) saveFallbackDataToFile();
-  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,total:catalogue.length};
-  console.log('Avera catalogue image audit:',report);
+  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,hiddenWithoutImages,total:catalogue.length};
+  console.log('Avera image-only catalogue refresh:',report);
   return report;
 }
 
@@ -2393,7 +2397,7 @@ async function seedAveraMenuCatalogue() {
 app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
   try {
     const result = await seedAveraMenuCatalogue();
-    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refreshed: '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products still need a qualifying image.'});
+    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refreshed: '+result.inserted+' products added; '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products skipped or hidden because no qualifying image was found.'});
   } catch (error) {
     console.error('Starter catalogue import failed:',error);
     res.status(500).json({error:'Could not save the starter catalogue to the database.'});
