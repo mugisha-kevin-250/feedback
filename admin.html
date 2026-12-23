@@ -821,6 +821,22 @@
             #averaThreeScene { display:none; }
         }
 
+        /* Keep the product image URL field compact without changing other form controls. */
+        #menuProductForm label:has(#menuProductImage) {
+          max-width: 560px;
+        }
+        #menuProductForm #menuProductImage {
+          display: block;
+          width: 100%;
+          max-width: 560px;
+          min-height: 38px;
+          height: 38px;
+          padding: 8px 11px;
+          font-size: .88rem;
+          line-height: 1.2;
+          box-sizing: border-box;
+        }
+
         /* Wikimedia Commons product image finder */
         .wiki-image-tools{border:1px solid #e8ded3;background:#fffaf5;border-radius:14px;padding:14px;margin:10px 0 16px}
         .wiki-image-tools p{font-size:.85rem;color:#6b625b;margin:0 0 10px}
