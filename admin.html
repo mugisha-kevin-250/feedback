@@ -1986,7 +1986,7 @@ body>*:not(#avera-particle-canvas){position:relative;z-index:1}
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(document.getElementById('avera-particle-canvas'))return;
   const canvas=document.createElement('canvas');
-  canvas.id='avera-particle-canvas';canvas.setAttribute('aria-hidden','true');
+  canvas.id='avera-particle-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:0;';
   document.body.insertBefore(canvas,document.body.firstChild);
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
   let w=0,h=0,dpr=1,particles=[],raf=0,last=0;
