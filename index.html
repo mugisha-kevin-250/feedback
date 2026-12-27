@@ -1268,6 +1268,37 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 }
 </style>
 
+
+<style id="avera-slow-copy-and-typewriter">
+/* Slow, elegant entrance for the welcome-page copy. */
+#welcomeScreen .avera-welcome-topline,
+#welcomeScreen .avera-menu-mark,
+#welcomeScreen .avera-hero-kicker,
+#welcomeScreen .avera-hero-copy>p,
+#welcomeScreen .avera-hero-actions,
+#welcomeScreen .avera-hero-foot,
+#welcomeScreen .avera-experience-tag {
+  opacity:0;animation:averaCopyReveal 1.35s cubic-bezier(.2,.7,.2,1) forwards;
+}
+#welcomeScreen .avera-welcome-topline{animation-delay:.12s}
+#welcomeScreen .avera-menu-mark{animation-delay:.28s}
+#welcomeScreen .avera-hero-kicker{animation-delay:.48s}
+#welcomeScreen .avera-hero-copy>p{animation-delay:2.9s}
+#welcomeScreen .avera-hero-actions{animation-delay:3.45s}
+#welcomeScreen .avera-hero-foot{animation-delay:3.85s}
+#welcomeScreen .avera-experience-tag{animation-delay:1.1s}
+@keyframes averaCopyReveal{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+#welcomeScreen .avera-hero-copy h1 .avera-type-char{display:inline-block;white-space:pre;animation:averaLetterSettle .28s ease both}
+#welcomeScreen .avera-hero-copy h1 .avera-type-cursor{display:inline-block;width:2px;height:.88em;margin-left:5px;vertical-align:-.04em;background:#e0c27e;box-shadow:0 0 12px rgba(224,194,126,.5);animation:averaCursorBlink .85s steps(2,start) infinite}
+@keyframes averaLetterSettle{from{opacity:.15;transform:translateY(5px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes averaCursorBlink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #welcomeScreen .avera-welcome-topline,#welcomeScreen .avera-menu-mark,#welcomeScreen .avera-hero-kicker,#welcomeScreen .avera-hero-copy>p,#welcomeScreen .avera-hero-actions,#welcomeScreen .avera-hero-foot,#welcomeScreen .avera-experience-tag{opacity:1;animation:none}
+ #welcomeScreen .avera-hero-copy h1 .avera-type-char{animation:none}
+ #welcomeScreen .avera-hero-copy h1 .avera-type-cursor{display:none}
+}
+</style>
+
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -2172,6 +2203,56 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
   resize();start();
   window.addEventListener('resize',resize,{passive:true});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+})();
+</script>
+
+
+<script id="avera-welcome-typewriter">
+(() => {
+  const heading = document.querySelector('#welcomeScreen .avera-hero-copy h1');
+  if (!heading || heading.dataset.typewriterReady === '1') return;
+  heading.dataset.typewriterReady = '1';
+  const fullText = 'Where Every Visit Tells a Story.';
+  heading.setAttribute('aria-label', fullText);
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) return;
+
+  const fragments = [
+    { text: 'Where Every', lineBreak: true },
+    { text: 'Visit Tells a', lineBreak: true },
+    { text: 'Story.', italic: true }
+  ];
+  heading.innerHTML = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'avera-type-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  const characters = [];
+  fragments.forEach((fragment, fragmentIndex) => {
+    const line = fragment.italic ? document.createElement('em') : document.createElement('span');
+    if (!fragment.italic) line.className = 'avera-type-line';
+    Array.from(fragment.text).forEach(character => {
+      const letter = document.createElement('span');
+      letter.className = 'avera-type-char';
+      letter.textContent = character;
+      letter.style.visibility = 'hidden';
+      line.appendChild(letter);
+      characters.push(letter);
+    });
+    heading.appendChild(line);
+    if (fragment.lineBreak) heading.appendChild(document.createElement('br'));
+  });
+  heading.appendChild(cursor);
+  let index = 0;
+  const typeNext = () => {
+    if (index >= characters.length) {
+      window.setTimeout(() => cursor.remove(), 2600);
+      return;
+    }
+    characters[index].style.visibility = 'visible';
+    index += 1;
+    window.setTimeout(typeNext, 62);
+  };
+  window.setTimeout(typeNext, 650);
 })();
 </script>
 
