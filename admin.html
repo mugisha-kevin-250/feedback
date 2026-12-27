@@ -1952,12 +1952,15 @@ body{isolation:isolate}
             const sr = document.getElementById('serverRankings');
             sr.innerHTML = (data.serverRankings || []).map((s, i) => {
                 const rank = i + 1;
+                const average = Number(s.avgRating || 0);
+                const reviews = Number(s.count || s.reviewCount || 0);
                 let icon = '👤';
-                if (rank === 1) icon = '👑';
-                else if (rank === 2) icon = '⭐';
+                if (average >= 4.7 && reviews >= 3) icon = '👑';
+                else if (rank === 1) icon = '⭐';
+                else if (rank === 2) icon = '🥈';
                 else if (rank === 3) icon = '🥉';
                 const totalStars = s.totalStars || 0;
-                return `<tr><td>${rank}</td><td>${icon}</td><td>${escapeHtml(s.name)}</td><td>${totalStars} stars</td></tr>`;
+                return `<tr><td>${rank}</td><td>${icon}</td><td>${escapeHtml(s.name)}</td><td>${totalStars} stars · ${average.toFixed(1)}/5 (${reviews} ratings)</td></tr>`;
             }).join('');
             if ((data.serverRankings || []).length === 0) {
                 sr.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">No server data</td></tr>';
