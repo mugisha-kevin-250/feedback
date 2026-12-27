@@ -2087,7 +2087,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             const setLoadingMessage = message => { if (loadingMessage) loadingMessage.textContent = message; };
             if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
             try {
-                setLoadingMessage('Loading feedback questions…');
+                setLoadingMessage('Preparing the menu and guest experience…');
                 // The welcome page must never depend on optional menu or server
                 // data. Load startup data independently so one failed endpoint
                 // cannot keep every customer behind the full-screen loader.
