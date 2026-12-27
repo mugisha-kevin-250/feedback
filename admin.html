@@ -1141,7 +1141,13 @@ body{isolation:isolate}
 }
 .avera-delete-record{margin-left:6px;border:1px solid #e8c8c3;background:#fff7f5;color:#a33b30;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}.avera-delete-record:hover{background:#fee9e5}.avera-delete-record:disabled{opacity:.55;cursor:wait}
 .avera-server-kiosk-link{display:flex;align-items:center;gap:10px;margin:16px 10px;padding:13px 14px;border:1px solid rgba(211,184,129,.45);border-radius:12px;background:#183d2d;color:#f3dfae;text-decoration:none;font-weight:800;font-size:.88rem}.avera-server-kiosk-link:hover{background:#24533d}
-</style></head>
+</style><style id="avera-customer-mood-style">
+.avera-mood-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;font-size:.82rem;font-weight:750;white-space:nowrap;border:1px solid transparent}
+.avera-mood-chip.mood-positive{background:#e7f4e9;color:#21633b;border-color:#c7e6ce}
+.avera-mood-chip.mood-negative{background:#fff0e9;color:#a4472c;border-color:#f2d0c1}
+.avera-mood-chip.mood-neutral{background:#f1f2ef;color:#606b63;border-color:#e0e3dd}
+</style>
+</head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
     <div id="loginOverlay"><div class="login-layout"><section class="login-about">
@@ -1229,7 +1235,7 @@ body{isolation:isolate}
          <div id="tabFeedback" class="tab-content">
              <div class="table-wrapper" style="overflow-x: auto;">
                  <table>
-                      <thead><tr><th>Customer</th><th>Table</th><th>Server</th><th>Overall</th><th>Server Rating</th><th>Written Feedback</th><th>Will Return</th><th>Date</th><th>Actions</th></tr></thead>
+                      <thead><tr><th>Customer</th><th>Customer Mood</th><th>Table</th><th>Server</th><th>Overall</th><th>Server Rating</th><th>Written Feedback</th><th>Will Return</th><th>Date</th><th>Actions</th></tr></thead>
                       <tbody id="feedbackTableBody"></tbody>
                  </table>
              </div>
@@ -1851,11 +1857,35 @@ body{isolation:isolate}
         });
 
         // ---- Feedback ----
+        function analyseCustomerMood(feedback) {
+            const rating = Number(feedback.overallRating || 0);
+            const serverRating = Number(feedback.serverRating || 0);
+            const recommendation = String(feedback.recommendation || '').toLowerCase();
+            const words = [
+                feedback.comment || '',
+                ...(feedback.textAnswers || []).map(answer => answer.answer || '')
+            ].join(' ').toLowerCase();
+            const positiveWords = ['excellent','amazing','wonderful','great','good','friendly','helpful','delicious','love','perfect','clean','fast','welcoming','happy','best','thank'];
+            const negativeWords = ['bad','poor','slow','cold','rude','dirty','late','disappointed','terrible','worst','unfriendly','wrong','waited','overpriced','unhappy'];
+            const positiveHits = positiveWords.reduce((n, word) => n + (words.includes(word) ? 1 : 0), 0);
+            const negativeHits = negativeWords.reduce((n, word) => n + (words.includes(word) ? 1 : 0), 0);
+            let score = (rating ? (rating - 3) * 1.25 : 0) + (serverRating ? (serverRating - 3) * .45 : 0) + positiveHits * .45 - negativeHits * .65;
+            if (recommendation === 'yes') score += .8;
+            if (recommendation === 'no') score -= 1;
+            if (!rating && !serverRating && !words.trim()) return {emoji:'😐',label:'Not enough feedback',tone:'neutral'};
+            if (score >= 1.5) return {emoji:'😍',label:'Very happy',tone:'positive'};
+            if (score >= .35) return {emoji:'😊',label:'Happy',tone:'positive'};
+            if (score <= -1.5) return {emoji:'😠',label:'Very unhappy',tone:'negative'};
+            if (score <= -.35) return {emoji:'😟',label:'Unhappy',tone:'negative'};
+            return {emoji:'😐',label:'Neutral',tone:'neutral'};
+        }
+
         async function renderFeedback() {
             const data = await apiFetch('/feedback?limit=1000');
             const items = data.items || [];
             const tbody = document.getElementById('feedbackTableBody');
             tbody.innerHTML = items.map(f => {
+                const mood = analyseCustomerMood(f);
                 let feedbackText = '';
                 if (f.textAnswers && f.textAnswers.length > 0) {
                     feedbackText = f.textAnswers.map(ta => `<div style="margin-bottom:6px;"><strong style="color:#475569;">${escapeHtml(ta.questionText)}</strong><br>${escapeHtml(ta.answer)}</div>`).join('');
@@ -1877,6 +1907,7 @@ body{isolation:isolate}
                 return `
                     <tr>
                         <td>${customerInfo}</td>
+                        <td><span class="avera-mood-chip mood-${mood.tone}" title="${escapeHtml(mood.label)}">${mood.emoji} ${escapeHtml(mood.label)}</span></td>
                         <td>${f.tableNumber ? 'Table ' + escapeHtml(f.tableNumber) : '—'}</td>
                         <td>${escapeHtml(f.serverName || 'Unknown')}</td>
                         <td>⭐ ${overallRating}</td>
@@ -1889,7 +1920,7 @@ body{isolation:isolate}
                 `;
             }).join('');
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#999;">No feedback found</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999;">No feedback found</td></tr>';
             }
         }
 
