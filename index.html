@@ -1812,6 +1812,13 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         }
         function resetToWelcome() {
             if (returnTimeout) { clearTimeout(returnTimeout); returnTimeout = null; }
+            // On a shared restaurant tablet, return control to the staff picker
+            // after a guest finishes. Never leave the previous server assigned
+            // for the next customer.
+            if (assignedKiosk) {
+                window.location.replace('/server.html');
+                return;
+            }
             document.getElementById('customerName').value = '';
             document.getElementById('customerEmail').value = '';
             document.getElementById('customerPhone').value = '';
