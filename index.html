@@ -1314,23 +1314,33 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         // Helper function for API calls
         async function apiFetch(endpoint, options = {}) {
             const url = `${API_BASE}${endpoint}`;
-            const config = {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                ...options,
-            };
+            const method = String(options.method || 'GET').toUpperCase();
+            const maxAttempts = method === 'GET' ? 2 : 1;
+            let lastError;
 
-            try {
-                const res = await fetch(url, config);
-                const data = await res.json().catch(() => ({ error: 'Invalid response' }));
-                if (!res.ok) {
-                    throw new Error(data.error || data.message || `HTTP ${res.status}`);
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 15000);
+                const config = {
+                    ...options,
+                    signal: controller.signal,
+                    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+                };
+                try {
+                    const res = await fetch(url, config);
+                    const data = await res.json().catch(() => ({ error: 'Invalid response' }));
+                    if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
+                    return data;
+                } catch (err) {
+                    lastError = err.name === 'AbortError'
+                        ? new Error('The Avera server took too long to respond. Please try again.')
+                        : err;
+                    if (attempt < maxAttempts) await new Promise(resolve => setTimeout(resolve, 450));
+                } finally {
+                    clearTimeout(timeout);
                 }
-                return data;
-            } catch (err) {
-                throw err;
             }
+            throw lastError || new Error('Avera could not reach its server. Please try again.');
         }
 
         async function loadServers(manageLoader = true) {
@@ -1892,12 +1902,21 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
             try {
                 setLoadingMessage('Loading feedback questions…');
-                const tasks = [loadQuestions(false), preloadMenuData()];
-                if (restaurantDevice) tasks.push(loadServers(false));
-                await Promise.all(tasks);
+                // The welcome page must never depend on optional menu or server
+                // data. Load startup data independently so one failed endpoint
+                // cannot keep every customer behind the full-screen loader.
+                const startupTasks = [loadQuestions(false), preloadMenuData()];
+                if (restaurantDevice) startupTasks.push(loadServers(false));
+                const startupResults = await Promise.allSettled(startupTasks);
+                startupResults.forEach((result, index) => {
+                    if (result.status === 'rejected') {
+                        console.warn('Avera startup request failed:', index, result.reason);
+                    }
+                });
 
-                if (!questions.length) throw new Error('Feedback questions could not be loaded.');
-                if (restaurantDevice && !assignedKiosk && !serversLoaded) throw new Error('Server list could not be loaded.');
+                if (!questions.length) {
+                    console.warn('Feedback questions are not ready; they will be retried when the guest starts feedback.');
+                }
 
                 setLoadingMessage('Preparing the welcome page…');
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
