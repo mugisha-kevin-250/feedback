@@ -1147,6 +1147,14 @@ body{isolation:isolate}
 .avera-mood-chip.mood-negative{background:#fff0e9;color:#a4472c;border-color:#f2d0c1}
 .avera-mood-chip.mood-neutral{background:#f1f2ef;color:#606b63;border-color:#e0e3dd}
 </style>
+<style id="avera-whatsapp-admin-style">
+.avera-whatsapp-card{margin:18px 0 24px;padding:20px;border:1px solid #d9e7dc;border-radius:18px;background:linear-gradient(135deg,#f3faf4,#fffaf1);color:#244333}
+.avera-whatsapp-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.avera-whatsapp-head h3{font-size:1.2rem;margin:6px 0;color:#183e2d}.avera-whatsapp-head p,.avera-wa-note{color:#63766a;font-size:.88rem;line-height:1.55}
+.avera-whatsapp-card label{display:grid;gap:7px;font-weight:700;font-size:.88rem;margin:14px 0}.avera-whatsapp-card input{width:100%;padding:12px;border:1px solid #cbd9cd;border-radius:10px;background:white;color:#203b2d;font:inherit}
+.avera-wa-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#dff2e4;color:#168044;font-size:1.7rem}
+.avera-wa-actions{display:flex;gap:9px;flex-wrap:wrap}.avera-wa-actions button:disabled{opacity:.45;cursor:not-allowed}.avera-wa-note{margin:14px 0 0}.avera-invite-customer{border:1px solid #b8d9c2;background:#edf8ef;color:#176338;border-radius:8px;padding:7px 10px;font-weight:750;cursor:pointer;margin:3px}
+@media(max-width:600px){.avera-whatsapp-card{padding:15px}.avera-wa-actions button{width:100%}}
+</style>
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1242,6 +1250,12 @@ body{isolation:isolate}
          </div>
 
          <div id="tabCustomers" class="tab-content"><section class="recent-card"><h2>Customer directory</h2><p style="color:#6b7280;margin:8px 0 18px">Search guest details, check subscription status, or call them directly.</p>
+<section class="avera-whatsapp-card">
+<div class="avera-whatsapp-head"><div><span class="avera-section-kicker">CUSTOMER COMMUNITY</span><h3>WhatsApp customer group</h3><p>Create your group in WhatsApp, save its invite link here, then invite customers individually with their permission.</p></div><span class="avera-wa-mark">◉</span></div>
+<label>WhatsApp group invite link<input id="averaWhatsAppGroupLink" type="url" placeholder="https://chat.whatsapp.com/…" autocomplete="url"></label>
+<div class="avera-wa-actions"><button type="button" class="btn-add" id="saveWhatsAppGroupLink">Save group link</button><button type="button" class="btn-add" id="openWhatsAppGroup" disabled>Open WhatsApp group</button><button type="button" class="btn-add" id="copyWhatsAppNumbers">Copy customer numbers</button></div>
+<p class="avera-wa-note">WhatsApp does not let ordinary websites create groups or silently add members. Create the group in WhatsApp, paste its invite link above, and use each customer's Invite button. Only invite people who have agreed to receive WhatsApp messages.</p>
+</section>
 <label class="avera-search-label">Search customers<input id="customerDirectorySearch" type="search" placeholder="Search name, email or phone…" autocomplete="off"></label>
 <div class="table-wrapper"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Updates</th><th>Date Added</th><th>Contact / Actions</th></tr></thead><tbody id="customersTableBody"></tbody></table></div></section></div>
 <div id="tabQRCodes" class="tab-content"><section class="recent-card avera-common-qr"><span class="avera-section-kicker">ONE CODE · EVERY GUEST</span><h2>Restaurant feedback QR code</h2>
@@ -2077,12 +2091,33 @@ body{isolation:isolate}
             const tbody = document.getElementById('customersTableBody');
             tbody.innerHTML = customers.map(c => {
                 const phone = String(c.phone || '').replace(/[^+\d]/g, '');
-                return '<tr><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.email || '—') + '</td><td>' + escapeHtml(c.phone || '') + '</td><td>' + (c.marketingConsent ? 'Subscribed' : 'Not subscribed') + '</td><td>' + (c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—') + '</td><td>' + (phone ? '<a class="avera-call-link" href="tel:' + escapeHtml(phone) + '"><i class="fas fa-phone"></i> Call</a>' : '—') + ' <button type="button" class="avera-delete-record" data-delete-customer="' + escapeHtml(String(c.id)) + '">Delete</button></td></tr>';
+                return '<tr><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.email || '—') + '</td><td>' + escapeHtml(c.phone || '') + '</td><td>' + (c.marketingConsent ? 'Subscribed' : 'Not subscribed') + '</td><td>' + (c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—') + '</td><td>' + (phone ? '<a class="avera-call-link" href="tel:' + escapeHtml(phone) + '"><i class="fas fa-phone"></i> Call</a>' : '—') + ' <button type="button" class="avera-invite-customer" data-invite-customer="' + escapeHtml(String(c.id)) + '" data-customer-name="' + escapeHtml(c.name || 'there') + '" data-customer-phone="' + escapeHtml(phone) + '">Invite to WhatsApp</button> <button type="button" class="avera-delete-record" data-delete-customer="' + escapeHtml(String(c.id)) + '">Delete</button></td></tr>';
             }).join('');
             if (!customers.length) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">No customers found</td></tr>';
         }
+        const WHATSAPP_GROUP_STORAGE_KEY = 'averaWhatsAppGroupInviteLink';
+        function getWhatsAppGroupLink(){try{return localStorage.getItem(WHATSAPP_GROUP_STORAGE_KEY)||'';}catch(_){return '';}}
+        function validWhatsAppGroupLink(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='chat.whatsapp.com'&&u.pathname.length>5;}catch(_){return false;}}
+        function refreshWhatsAppGroupControls(){const link=getWhatsAppGroupLink();const input=document.getElementById('averaWhatsAppGroupLink');const open=document.getElementById('openWhatsAppGroup');if(input&&document.activeElement!==input)input.value=link;if(open)open.disabled=!validWhatsAppGroupLink(link);}
+        document.getElementById('saveWhatsAppGroupLink').addEventListener('click',()=>{const value=document.getElementById('averaWhatsAppGroupLink').value.trim();if(!validWhatsAppGroupLink(value))return showToast('Paste a valid https://chat.whatsapp.com/ group invite link.','error');localStorage.setItem(WHATSAPP_GROUP_STORAGE_KEY,value);refreshWhatsAppGroupControls();showToast('WhatsApp group invite link saved on this admin device.','success');});
+        document.getElementById('openWhatsAppGroup').addEventListener('click',()=>{const link=getWhatsAppGroupLink();if(validWhatsAppGroupLink(link))window.open(link,'_blank','noopener,noreferrer');});
+        document.getElementById('copyWhatsAppNumbers').addEventListener('click',async()=>{const numbers=adminCustomersCache.map(c=>String(c.phone||'').replace(/[^+\\d]/g,'')).filter(Boolean);if(!numbers.length)return showToast('No customer phone numbers are available.','info');try{await navigator.clipboard.writeText([...new Set(numbers)].join('\\n'));showToast(numbers.length+' customer number(s) copied.','success');}catch(_){showToast('Clipboard access is unavailable in this browser.','error');}});
+        refreshWhatsAppGroupControls();
         document.getElementById('customerDirectorySearch').addEventListener('input', drawCustomerDirectory);
         document.getElementById('customersTableBody').addEventListener('click', async event => {
+            const inviteButton = event.target.closest('[data-invite-customer]');
+            if(inviteButton){
+                const phone=String(inviteButton.dataset.customerPhone||'').replace(/[^+\\d]/g,'');
+                const name=inviteButton.dataset.customerName||'there';
+                const groupLink=getWhatsAppGroupLink();
+                if(!phone)return showToast('This customer has no valid phone number.','error');
+                if(!validWhatsAppGroupLink(groupLink))return showToast('Save your WhatsApp group invite link first.','error');
+                if(!(await showConfirmModal('Only continue if '+name+' has agreed to receive WhatsApp invitations. Open a WhatsApp message with the group invitation?','Open WhatsApp')))return;
+                const digits=phone.replace(/^\\+/,'');
+                const message='Hello '+name+', thank you for visiting Avera! You are invited to join our customer community on WhatsApp: '+groupLink+'\\n\\nYou can ignore this invitation if you do not wish to join.';
+                window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+                return;
+            }
             const button = event.target.closest('[data-delete-customer]');
             if (!button) return;
             const id = button.dataset.deleteCustomer;
