@@ -2268,8 +2268,8 @@ app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
 // Avera digital menu API. Public reads; admin-only writes.
 function menuPublicShape(doc) { return { id: String(doc._id || doc.id), name: doc.name, description: doc.description || '', price: Number(doc.price || 0), category_id: String(doc.category_id || ''), image_url: doc.image_url || '', available: doc.available !== false }; }
 function menuIdFilter(id) { return mongoose.Types.ObjectId.isValid(id) ? { _id: new mongoose.Types.ObjectId(id) } : { _id: id }; }
-app.get('/api/menu/categories', async (req,res) => { try { const visibleProducts = isMongoConnected ? await mongoose.connection.db.collection('menu_products').find({available:{$ne:false},image_url:/^https:\/\//i},{projection:{category_id:1}}).toArray() : (fallbackData?.menuProducts||[]).filter(p=>p.available!==false&&/^https:\/\//i.test(String(p.image_url||''))); const ids=new Set(visibleProducts.map(p=>String(p.category_id||''))); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]).filter(x=>x.active!==false); res.json(rows.filter(x=>ids.has(String(x._id||x.id))).map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
-app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false},image_url:/^https:\/\//i}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&/^https:\/\//i.test(String(x.image_url||''))&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
+app.get('/api/menu/categories', async (req,res) => { try { const visibleProducts = isMongoConnected ? await mongoose.connection.db.collection('menu_products').find({available:{$ne:false}},{projection:{category_id:1}}).toArray() : (fallbackData?.menuProducts||[]).filter(p=>p.available!==false); const ids=new Set(visibleProducts.map(p=>String(p.category_id||''))); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]).filter(x=>x.active!==false); res.json(rows.filter(x=>ids.has(String(x._id||x.id))).map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
+app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false}}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
 app.get('/api/admin/menu/categories',authenticateToken,async(req,res)=>{try{const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]);res.json(rows.map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||'',active:x.active!==false})));}catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});}});
 app.post('/api/admin/menu/categories',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim();if(!name)return res.status(400).json({error:'Category name is required'});try{const d={name,description:String(req.body.description||'').trim(),active:true,created_at:new Date(),updated_at:new Date()};if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_categories').insertOne(d);d._id=r.insertedId;}else{d.id=generateId();fallbackData.menuCategories||=[];fallbackData.menuCategories.push(d);saveFallbackDataToFile();}res.status(201).json({id:String(d._id||d.id),name:d.name,description:d.description,active:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to create category'});}});
 app.put('/api/admin/menu/categories/:id',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim();if(!name)return res.status(400).json({error:'Category name is required'});try{const u={name,description:String(req.body.description||'').trim(),updated_at:new Date()};if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_categories').findOneAndUpdate(menuIdFilter(req.params.id),{$set:u},{returnDocument:'after'});if(!r.value)return res.status(404).json({error:'Category not found'});res.json({id:String(r.value._id),name:r.value.name,description:r.value.description||'',active:r.value.active!==false});}else{const x=(fallbackData.menuCategories||[]).find(v=>String(v.id)===req.params.id);if(!x)return res.status(404).json({error:'Category not found'});Object.assign(x,u);saveFallbackDataToFile();res.json({id:x.id,name:x.name,description:x.description,active:x.active!==false});}}catch(e){console.error(e);res.status(500).json({error:'Failed to update category'});}});
@@ -2362,10 +2362,15 @@ async function seedAveraMenuCatalogue() {
     }
     if (!image) {
       missingImages++;
-      if (existing && existing.available !== false) {
-        if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:{available:false,avera_hidden_missing_image:true,updated_at:now}});
-        else { existing.available=false; existing.avera_hidden_missing_image=true; }
-        hiddenWithoutImages++;
+      // Missing artwork must never unpublish or delete a product. The menu UI
+      // already supports a branded image placeholder for products without art.
+      // Restore only products that this older seeder explicitly hid.
+      if (existing?.avera_hidden_missing_image === true) {
+        if (isMongoConnected) await products.updateOne(
+          { _id: existing._id },
+          { $set: { available: true, updated_at: now }, $unset: { avera_hidden_missing_image: '' } }
+        );
+        else { existing.available = true; delete existing.avera_hidden_missing_image; }
       }
       continue;
     }
@@ -2389,26 +2394,9 @@ async function seedAveraMenuCatalogue() {
     else { doc.id=generateId(); fallbackData.menuProducts.push(doc); }
     inserted++;
   }
-  // After attempting image lookup for every starter item, permanently remove any
-  // product (catalogue or manually-created) that still has no usable HTTPS image.
-  // This guarantees that image-less products cannot remain in the database or menu.
-  let removedWithoutImages = 0;
-  if (isMongoConnected) {
-    const cleanup = await products.deleteMany({
-      $or: [
-        { image_url: { $exists: false } },
-        { image_url: null },
-        { image_url: { $not: /^https:\/\//i } },
-        { image_url: '' }
-      ]
-    });
-    removedWithoutImages = cleanup.deletedCount || 0;
-  } else {
-    const before = (fallbackData.menuProducts || []).length;
-    fallbackData.menuProducts = (fallbackData.menuProducts || []).filter(p => /^https:\/\//i.test(String(p.image_url || '').trim()));
-    removedWithoutImages = before - fallbackData.menuProducts.length;
-    saveFallbackDataToFile();
-  }
+  // Never delete menu products during a catalogue/image refresh. Product
+  // records are durable business data; missing artwork is handled by the UI.
+  const removedWithoutImages = 0;
   const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,hiddenWithoutImages,removedWithoutImages,total:catalogue.length};
   console.log('Avera image-only catalogue refresh:',report);
   return report;
