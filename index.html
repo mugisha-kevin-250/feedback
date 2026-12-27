@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <link rel="preload" as="image" href="/avera.png" fetchpriority="high">
     <meta name="theme-color" content="#4f46e5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1333,7 +1334,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
     </div>
     <div class="feedback-card" id="feedbackCard">
         <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading Avera">
-            <img class="avera-loader-logo" src="/avera.png" alt="Avera">
+            <img class="avera-loader-logo" src="/avera.png" alt="Avera" loading="eager" fetchpriority="high" decoding="sync">
             <span class="avera-loader-caption">GOOD FOOD. WARM MOMENTS.</span>
             <span class="avera-loader-tagline">HOSPITALITY, WITH HEART.</span>
             <span class="avera-loader-spinner" aria-hidden="true"></span>
