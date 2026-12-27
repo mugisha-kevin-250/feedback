@@ -1212,6 +1212,27 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 }
 </style>
 
+<style id="avera-welcome-corner-logo">
+
+/* Compact Avera logo in the top corner of the welcome screen. */
+#welcomeScreen .avera-wordmark {
+  display:inline-flex; align-items:center; gap:9px; min-width:max-content;
+}
+#welcomeScreen .avera-welcome-logo {
+  display:block; width:38px; height:38px; object-fit:contain;
+  border-radius:50%; padding:3px;
+  background:rgba(245,235,211,.08);
+  border:1px solid rgba(220,190,125,.52);
+  box-shadow:0 4px 14px rgba(0,0,0,.2);
+}
+#welcomeScreen .avera-wordmark-name { color:#e7d7ad; }
+#welcomeScreen .avera-wordmark-star { color:#c8a15b; font-size:.8em; margin-left:-5px; }
+@media(max-width:520px) {
+  #welcomeScreen .avera-welcome-logo { width:32px; height:32px; }
+  #welcomeScreen .avera-wordmark { gap:7px; }
+}
+</style>
+
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1262,7 +1283,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
         </div>
         <!-- Avera welcome landing page -->
         <div id="welcomeScreen" class="welcome-screen avera-editorial-welcome">
-            <div class="avera-welcome-top"><a class="avera-wordmark" href="#" aria-label="Avera home">Avera<span>✦</span></a><span class="avera-welcome-topline">A PLACE TO GATHER · A MOMENT TO REMEMBER</span><span class="avera-menu-mark" aria-hidden="true">✳</span></div>
+            <div class="avera-welcome-top"><a class="avera-wordmark" href="#" aria-label="Avera home"><img class="avera-welcome-logo" src="/avera.png" alt="Avera logo"><span class="avera-wordmark-name">Avera</span><span class="avera-wordmark-star">✦</span></a><span class="avera-welcome-topline">A PLACE TO GATHER · A MOMENT TO REMEMBER</span><span class="avera-menu-mark" aria-hidden="true">✳</span></div>
             <div class="avera-hero-grid">
                 <div class="avera-hero-copy">
                     <div class="avera-hero-kicker">WELCOME TO AVERA</div>
