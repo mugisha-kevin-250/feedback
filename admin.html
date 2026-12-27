@@ -1354,10 +1354,10 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
 <div class="avera-qr-actions"><button class="btn-add" id="generateQrsBtn" type="button">Refresh QR code</button><button class="btn-add" id="printQrsBtn" type="button">Print common QR code</button></div>
 <p class="avera-qr-note"><i class="fas fa-shield-alt"></i> For stronger protection, display a short rotating venue code near the QR code or provide it on receipts.</p></section></div>
 <div id="tabCampaigns" class="tab-content"><section class="recent-card"><h2>Send a message to guests</h2>
-<p style="color:#6b7280;margin:8px 0 18px">Search and select one subscribed customer, or send a broadcast to all subscribed customers. Email delivery requires configured Mailjet credentials.</p>
-<div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Subscribed email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>Email provider</strong><div class="value" style="font-size:1rem">Mailjet</div></div></div>
-<form id="campaignForm" class="avera-message-form"><label>Send to<select id="campaignRecipientMode"><option value="all">All subscribed customers</option><option value="single">One customer</option></select></label>
-<div id="campaignCustomerPicker" class="avera-customer-picker" hidden><label>Find customer<input id="campaignCustomerSearch" type="search" placeholder="Search name, email or phone…"></label><label>Select customer<select id="campaignCustomerId"><option value="">Choose a subscribed customer</option></select></label><p id="campaignCustomerHint">Only customers who subscribed to Avera updates can receive messages.</p></div>
+<p style="color:#6b7280;margin:8px 0 18px">Send a direct email to one address, or send a broadcast to customers who opted in to Avera updates. Email delivery requires configured Mailjet credentials.</p>
+<div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Subscribed email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>All collected email addresses</strong><div class="value" id="collectedCampaignCount">—</div></div><div class="stat-item"><strong>Email provider</strong><div class="value" style="font-size:1rem">Mailjet</div></div></div>
+<form id="campaignForm" class="avera-message-form"><label>Send to<select id="campaignRecipientMode"><option value="all">All subscribed customers</option><option value="single">One subscribed customer</option><option value="manual">Enter one email address</option></select></label>
+<div id="campaignCustomerPicker" class="avera-customer-picker" hidden><label>Find customer<input id="campaignCustomerSearch" type="search" placeholder="Search name, email or phone…"></label><label>Select customer<select id="campaignCustomerId"><option value="">Choose a subscribed customer</option></select></label><p id="campaignCustomerHint">Only customers who subscribed to Avera updates can receive messages.</p></div><div id="campaignManualPicker" class="avera-customer-picker" hidden><label>Customer email address<input id="campaignManualEmail" type="email" autocomplete="email" placeholder="customer@example.com"></label><p>This sends one direct email to the address you enter. It does not add the address to the marketing list.</p></div>
 <label>Email subject<input id="campaignSubject" maxlength="140" required placeholder="A message from Avera"></label><label>Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Write your message to the customer…"></textarea></label>
 <label class="avera-message-confirm"><input type="checkbox" id="campaignConfirm" required> I confirm that this message is appropriate and the selected recipients have subscribed.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send message</button></form>
 <h3 style="margin:26px 0 10px">Recent messages</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No messages yet</td></tr></tbody></table></div></section></div>
@@ -2154,12 +2154,13 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
         async function renderCampaigns() {
             const [customers,campaigns]=await Promise.all([apiFetch('/customers'),apiFetch('/campaigns')]);
             adminCustomersCache = customers;
-            document.getElementById('eligibleCampaignCount').textContent=customers.filter(c=>c.marketingConsent===true).length;
+            document.getElementById('eligibleCampaignCount').textContent=customers.filter(c=>c.marketingConsent===true&&!c.unsubscribedAt&&c.email).length;
+            document.getElementById('collectedCampaignCount').textContent=new Set(customers.map(c=>String(c.email||'').trim().toLowerCase()).filter(Boolean)).size;
             fillCampaignCustomerOptions(document.getElementById('campaignCustomerSearch').value);
             const tbody=document.getElementById('campaignHistoryBody');
             tbody.innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.subject)+'</td><td>'+(c.sent||0)+'</td><td>'+(c.failed||0)+'</td><td>'+escapeHtml(c.status||'sent')+'</td><td>'+(c.createdAt?new Date(c.createdAt).toLocaleString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No messages yet</td></tr>';
         }
-        document.getElementById('campaignRecipientMode').addEventListener('change', event => { document.getElementById('campaignCustomerPicker').hidden = event.target.value !== 'single'; });
+        document.getElementById('campaignRecipientMode').addEventListener('change', event => { document.getElementById('campaignCustomerPicker').hidden = event.target.value !== 'single'; document.getElementById('campaignManualPicker').hidden = event.target.value !== 'manual'; });
         document.getElementById('campaignCustomerSearch').addEventListener('input', event => fillCampaignCustomerOptions(event.target.value));
         document.getElementById('adminCredentialsForm').addEventListener('submit', async event => {
             event.preventDefault();
@@ -2187,16 +2188,18 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
             event.preventDefault(); const button=document.getElementById('sendCampaignBtn');
             const mode=document.getElementById('campaignRecipientMode').value;
             const customerId=mode==='single'?document.getElementById('campaignCustomerId').value:'';
+            const manualEmail=mode==='manual'?document.getElementById('campaignManualEmail').value.trim():'';
             const count=Number(document.getElementById('eligibleCampaignCount').textContent);
             if(mode==='single'&&!customerId)return showToast('Choose a subscribed customer first.','error');
+            if(mode==='manual'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(manualEmail))return showToast('Enter a valid customer email address.','error');
             if(mode==='all'&&!count)return showToast('No opted-in email contacts are available.','error');
-            const target=mode==='single'?'the selected customer':'all '+count+' subscribed customers';
+            const target=mode==='single'?'the selected subscribed customer':mode==='manual'?manualEmail:'all '+count+' subscribed customers';
             if(!(await showConfirmModal('Send this email to '+target+'?','Send email')))return;
             button.disabled=true;button.textContent='Sending message…';
             try {
-                const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim(),customerId:customerId||undefined})});
+                const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim(),customerId:customerId||undefined,recipientEmail:manualEmail||undefined})});
                 showToast('Message complete: '+result.sent+' sent, '+result.failed+' failed.',result.failed?'info':'success');
-                document.getElementById('campaignForm').reset();document.getElementById('campaignCustomerPicker').hidden=true;await renderCampaigns();
+                document.getElementById('campaignForm').reset();document.getElementById('campaignCustomerPicker').hidden=true;document.getElementById('campaignManualPicker').hidden=true;await renderCampaigns();
             } catch(err){showToast(err.message||'Message failed','error');}
             finally{button.disabled=false;button.textContent='Send message';}
         });
