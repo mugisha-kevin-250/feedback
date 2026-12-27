@@ -1307,6 +1307,65 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 }
 </style>
 
+
+<style id="avera-admin-login-contrast-fix">
+/* Keep every admin sign-in label and message readable on the light login card. */
+.admin-overlay .login-container,
+.admin-overlay .login-container * {
+  opacity: 1;
+  text-shadow: none;
+}
+.admin-overlay .login-container {
+  color: #24352d !important;
+  background: #fffdf9 !important;
+}
+.admin-overlay .login-container .logo,
+.admin-overlay .login-container .logo span {
+  color: #173f31 !important;
+}
+.admin-overlay .login-container .subtitle {
+  color: #52645a !important;
+}
+.admin-overlay .login-container .form-group label {
+  color: #263e30 !important;
+  font-weight: 700;
+}
+.admin-overlay .login-container .form-group input {
+  color: #172d21 !important;
+  -webkit-text-fill-color: #172d21 !important;
+  background: #ffffff !important;
+  border-color: #c9d5ca !important;
+}
+.admin-overlay .login-container .form-group input::placeholder {
+  color: #68766d !important;
+  -webkit-text-fill-color: #68766d !important;
+  opacity: 1 !important;
+}
+.admin-overlay .login-container .demo-hint {
+  color: #46594d !important;
+  background: #f2f5ef !important;
+}
+.admin-overlay .login-container .demo-hint code {
+  color: #173f31 !important;
+  background: #e2eae1 !important;
+}
+.admin-overlay .login-container .back-link {
+  color: #42644f !important;
+}
+.admin-overlay .login-container .back-link:hover {
+  color: #173f31 !important;
+}
+.admin-overlay .login-container .error-message {
+  color: #b42318 !important;
+}
+.admin-overlay .admin-panel h2 {
+  color: #173f31 !important;
+}
+.admin-overlay .admin-panel .close-btn {
+  color: #24352d !important;
+}
+</style>
+
 </head>
 <body>
 <canvas id="averaThreeScene" aria-hidden="true"></canvas>
