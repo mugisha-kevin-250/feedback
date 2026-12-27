@@ -17,7 +17,9 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <title>Avera · Customer</title>
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
     <style>
         * {
             margin: 0;
@@ -2115,31 +2117,43 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
     })();
 </script>
 
-<script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-    (() => {
-        const canvas=document.getElementById('averaThreeScene');
-        if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-        try {
-            const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
-            const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,.1,100);
-            camera.position.z=24;
-            const positions=[];
-            for(let n=0;n<72;n++)positions.push((Math.random()-.5)*38,(Math.random()-.5)*24,(Math.random()-.5)*12);
-            const geometry=new THREE.BufferGeometry();
-            geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-            scene.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0x9baf91,size:.07,transparent:true,opacity:.6})));
-            const rings=new THREE.Group();
-            [6,8].forEach((radius,n)=>{const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,4,100),new THREE.MeshBasicMaterial({color:n?0x8aa38b:0xc47754,transparent:true,opacity:.14}));mesh.rotation.set(.8,.4+n*.2,n*.5);rings.add(mesh);});
-            rings.position.set(13,-7,-5);scene.add(rings);
-            let raf=0,frame=0,paused=false;
-            const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
-            const animate=()=>{if(paused)return;raf=requestAnimationFrame(animate);frame+=.003;rings.rotation.z=frame*.12;renderer.render(scene,camera);};
-            resize();addEventListener('resize',resize,{passive:true});animate();
-            document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(paused)cancelAnimationFrame(raf);else animate();});
-        } catch(error){console.warn('Three.js background unavailable; standard CSS background remains active.',error);}
-    })();
+<script>
+(() => {
+    const startThreeScene = () => {
+        import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(THREE => {
+            try {
+                        const canvas=document.getElementById('averaThreeScene');
+                        if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+                        try {
+                            const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+                            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+                            const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,.1,100);
+                            camera.position.z=24;
+                            const positions=[];
+                            for(let n=0;n<72;n++)positions.push((Math.random()-.5)*38,(Math.random()-.5)*24,(Math.random()-.5)*12);
+                            const geometry=new THREE.BufferGeometry();
+                            geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+                            scene.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0x9baf91,size:.07,transparent:true,opacity:.6})));
+                            const rings=new THREE.Group();
+                            [6,8].forEach((radius,n)=>{const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,4,100),new THREE.MeshBasicMaterial({color:n?0x8aa38b:0xc47754,transparent:true,opacity:.14}));mesh.rotation.set(.8,.4+n*.2,n*.5);rings.add(mesh);});
+                            rings.position.set(13,-7,-5);scene.add(rings);
+                            let raf=0,frame=0,paused=false;
+                            const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+                            const animate=()=>{if(paused)return;raf=requestAnimationFrame(animate);frame+=.003;rings.rotation.z=frame*.12;renderer.render(scene,camera);};
+                            resize();addEventListener('resize',resize,{passive:true});animate();
+                            document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(paused)cancelAnimationFrame(raf);else animate();});
+                        } catch(error){console.warn('Three.js background unavailable; standard CSS background remains active.',error);}
+            } catch (error) {
+                console.warn('Three.js background unavailable; standard CSS background remains active.', error);
+            }
+        }).catch(error => console.warn('Three.js background could not be loaded:', error));
+    };
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(startThreeScene, { timeout: 2500 });
+    } else {
+        setTimeout(startThreeScene, 1200);
+    }
+})();
 </script>
 <script id="avera-moving-dots-script">
 (function(){
