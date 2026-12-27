@@ -1245,6 +1245,41 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
 }
 
 </style>
+
+    <style id="avera-responsive-sidebar">
+      .admin-mobile-menu{display:none;align-items:center;justify-content:center;gap:9px;border:1px solid #d9e4dc;background:#fff;color:#214b37;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;box-shadow:0 5px 16px rgba(28,57,41,.08)}
+      .admin-sidebar{min-width:0}
+      .admin-sidebar .tabs button{width:100%;min-height:42px;display:flex;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
+      .admin-main{min-width:0;width:100%}
+      @media(max-width:900px){
+        body{padding:14px}
+        .admin-page{max-width:100%;gap:16px}
+        .admin-sidebar{width:205px}
+        .admin-sidebar .page-header{align-items:center;gap:10px}
+        .admin-sidebar .page-header h1{font-size:1.25rem}
+        .admin-sidebar .logout-btn{padding:8px 12px}
+        .admin-sidebar .tabs button{padding:10px 12px}
+      }
+      @media(max-width:768px){
+        body{padding:10px;overflow-x:hidden}
+        .admin-page{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0;width:100%}
+        .admin-sidebar{position:relative;top:auto;width:100%;z-index:50;background:rgba(255,255,255,.96);border:1px solid #e5e8e4;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(33,55,40,.08)}
+        .admin-sidebar .page-header{display:flex;flex-direction:row;justify-content:space-between;align-items:center;margin:0;gap:10px}
+        .admin-sidebar .page-header h1{font-size:1.25rem;white-space:nowrap}
+        .admin-sidebar .logout-btn{width:auto;margin:0;white-space:nowrap}
+        .admin-mobile-menu{display:inline-flex;margin-top:12px;width:100%}
+        .admin-sidebar .tabs{display:none;flex-direction:column;flex-wrap:nowrap;gap:6px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #e9eee9}
+        .admin-sidebar.mobile-menu-open .tabs{display:flex}
+        .admin-sidebar .tabs button{width:100%;min-height:44px;text-align:left;justify-content:flex-start;padding:11px 14px;font-size:.9rem;border-radius:10px}
+        .admin-sidebar .tabs button.active{background:var(--primary);color:#fff}
+        .admin-sidebar .avera-server-kiosk-link{display:block;margin-top:10px}
+        .admin-sidebar.mobile-menu-open .avera-server-kiosk-link{display:block}
+        .admin-main{width:100%;min-width:0}
+        .page-header{flex-wrap:wrap}
+      }
+      @media(min-width:769px){.admin-sidebar .tabs{display:flex!important}.admin-mobile-menu{display:none!important}}
+    </style>
+
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1266,6 +1301,7 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
                 <h1><img src="/avera.png" alt="Avera" style="height: 28px; width: auto; vertical-align: middle; margin-right: 8px;" onerror="this.style.display='none'"><span class="logo">Avera</span></h1>
                 <button class="logout-btn" id="logoutBtn">Logout</button>
             </div>
+            <button type="button" class="admin-mobile-menu" id="adminMobileMenu" aria-controls="adminTabs" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
             <div class="tabs" id="adminTabs">
                 <button class="active" data-tab="tabDashboard">Dashboard</button>
                 <button data-tab="tabServers">Servers</button>
@@ -2562,6 +2598,24 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
   resize();start();
   window.addEventListener('resize',resize,{passive:true});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+})();
+</script>
+
+
+<script id="avera-mobile-sidebar-toggle">
+(function(){
+  const sidebar=document.querySelector('.admin-sidebar');
+  const toggle=document.getElementById('adminMobileMenu');
+  const tabs=document.getElementById('adminTabs');
+  if(!sidebar||!toggle||!tabs)return;
+  function closeMenu(){sidebar.classList.remove('mobile-menu-open');toggle.setAttribute('aria-expanded','false');toggle.innerHTML='<i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>';}
+  toggle.addEventListener('click',function(){
+    const open=sidebar.classList.toggle('mobile-menu-open');
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.innerHTML=open?'<i class="fas fa-times" aria-hidden="true"></i><span>Close menu</span>':'<i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>';
+  });
+  tabs.addEventListener('click',function(event){if(event.target.closest('button[data-tab]'))closeMenu();});
+  window.addEventListener('resize',function(){if(window.innerWidth>768)closeMenu();},{passive:true});
 })();
 </script>
 
