@@ -6,77 +6,74 @@
 <meta name="theme-color" content="#10291f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Avera Server">
+<meta name="apple-mobile-web-app-title" content="Avera Device">
 <link rel="manifest" href="/server.webmanifest">
-<link rel="apple-touch-icon" href="/icon.svg">
-<link rel="icon" href="/avera.png">
-<title>Avera · Server iPad</title>
+<link rel="apple-touch-icon" href="/avera.png">
+<link rel="icon" href="/icon.svg">
+<title>Avera · Restaurant Device</title>
 <style>
-:root{color-scheme:dark;--green:#10291f;--green2:#183d2e;--gold:#d7b66e;--cream:#f8f4e9;--muted:#b8c8bd}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--cream);background:radial-gradient(circle at 10% 8%,#315c43 0,transparent 34%),radial-gradient(circle at 95% 92%,#273e2d 0,transparent 35%),linear-gradient(135deg,#091a12,#153728 58%,#091810);display:grid;place-items:center;padding:24px}
-.shell{width:min(980px,100%);border:1px solid #d7b66e55;border-radius:30px;background:#10291fd9;box-shadow:0 28px 90px #0007;overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 30px;border-bottom:1px solid #ffffff18}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.16em}.brand img{width:54px;height:54px;object-fit:contain}.brand small{display:block;font-size:9px;letter-spacing:.28em;color:var(--gold);margin-top:3px}
-header a,.quiet{color:var(--gold);text-decoration:none;font-weight:700}
-main{padding:clamp(24px,6vw,64px);display:grid;grid-template-columns:1fr .9fr;gap:42px;align-items:center}
-.kicker{font-size:.72rem;letter-spacing:.22em;color:var(--gold);font-weight:800}h1{font:600 clamp(2.3rem,5vw,4.3rem)/1.05 Georgia,serif;margin:14px 0 18px}p{color:var(--muted);line-height:1.7;font-size:1.04rem}
-.feature{display:flex;gap:12px;align-items:center;margin-top:25px;color:#e9e1cd}.feature span{display:grid;gap:3px}.feature small{color:var(--muted)}
-.panel{background:#f9f6ed;color:#1c3527;padding:28px;border-radius:22px;box-shadow:0 20px 60px #0004}
-.panel h2{font:600 1.7rem Georgia,serif;margin:0 0 8px}.panel p{font-size:.9rem;color:#637366;margin:0 0 20px}
-label{display:block;font-size:.85rem;font-weight:800;margin:16px 0 8px}
-select{width:100%;min-height:58px;border-radius:13px;border:1px solid #d4dacf;background:#fff;color:#20372a;padding:0 14px;font:600 1rem inherit}
-button{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:13px;background:linear-gradient(110deg,#e9cd83,#c9973e);color:#1c2c20;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 10px 25px #b18a3c40}
-button:disabled{opacity:.55;cursor:wait}.secondary{background:#fff;color:#244333;border:1px solid #d7dfd4;box-shadow:none;margin-top:10px}
-.status{min-height:22px;color:#a33d30;font-size:.86rem;margin-top:12px}.install-hint{font-size:.78rem;color:#718071;margin-top:16px;line-height:1.5}
-footer{padding:18px 30px;border-top:1px solid #ffffff18;color:#b7c6b9;font-size:.8rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:720px){body{padding:12px}.shell{border-radius:22px}header{padding:18px 20px}main{grid-template-columns:1fr;gap:24px;padding:26px 20px}.brand img{width:44px;height:44px}footer{padding:16px 20px}.panel{padding:22px}}
+:root{color-scheme:dark;--bg:#0b1d14;--panel:#142f23;--panel2:#1b3b2b;--gold:#dfbd73;--cream:#fff9ed;--muted:#bdcabe;--line:#dfbd7345}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#315a40 0,transparent 55%),linear-gradient(145deg,#08170f,#143526 60%,#091810);color:var(--cream);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(14px,3vw,34px);display:grid;place-items:center}
+.app{width:min(960px,100%);min-height:min(760px,calc(100vh - 40px));border:1px solid var(--line);border-radius:30px;background:#10291feF;box-shadow:0 28px 90px #0007;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,34px);border-bottom:1px solid #fff2;gap:14px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.2em}.brand img{width:48px;height:48px;object-fit:contain}.brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--gold);margin-top:4px}.header-actions{display:flex;gap:10px;align-items:center}.link,.install{color:var(--gold);text-decoration:none;font-weight:750;font-size:.9rem}.install{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#ffffff08;cursor:pointer}
+main{flex:1;padding:clamp(28px,6vw,62px);display:flex;flex-direction:column;justify-content:center}.eyebrow{color:var(--gold);font-size:.72rem;font-weight:850;letter-spacing:.24em}h1{font:600 clamp(2.2rem,5.2vw,4.1rem)/1.05 Georgia,serif;margin:14px 0 12px;max-width:700px} .intro{color:var(--muted);font-size:1rem;line-height:1.7;margin:0 0 30px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px}.server{min-height:94px;border:1px solid #dfbd7355;border-radius:18px;background:linear-gradient(145deg,#1c422f,#122b20);color:var(--cream);display:flex;align-items:center;gap:14px;padding:18px;text-align:left;font:750 1.05rem inherit;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;box-shadow:0 12px 25px #0002}.server:hover,.server:focus-visible{transform:translateY(-3px);border-color:var(--gold);background:linear-gradient(145deg,#28543b,#173526);outline:2px solid #dfbd7370;outline-offset:2px}.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:#dfbd731c;color:var(--gold);font-size:1.15rem}.server-name{overflow-wrap:anywhere}.arrow{margin-left:auto;color:var(--gold);font-size:1.25rem}.state{min-height:26px;margin-top:18px;color:#f0c878;font-size:.9rem}.empty{border:1px dashed #dfbd7366;border-radius:18px;padding:24px;color:var(--muted);line-height:1.6}.retry{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff0c;color:var(--cream);padding:10px 14px;font-weight:700;cursor:pointer}
+footer{padding:17px clamp(18px,4vw,34px);border-top:1px solid #fff2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aebdaf;font-size:.78rem}
+@media(max-width:560px){.app{min-height:calc(100dvh - 28px);border-radius:22px}header{padding:15px}.brand img{width:40px;height:40px}.link{display:none}main{padding:28px 19px}.server{min-height:82px}footer{padding:14px 18px}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header><div class="brand"><img src="/avera.png" alt="Avera"><span>AVERA<small>RESTAURANT</small></span></div><a href="/admin.html">Admin portal ↗</a></header>
+<div class="app">
+<header><div class="brand"><img src="/avera.png" alt="Avera"><span>AVERA<small>RESTAURANT</small></span></div><div class="header-actions"><button class="install" id="installBtn" hidden>Install app</button><a class="link" href="/admin.html">Admin portal ↗</a></div></header>
 <main>
-<section><span class="kicker">STAFF · GUEST EXPERIENCE</span><h1>Prepare the iPad for your guest.</h1><p>Choose your name before handing the iPad to a customer. Their feedback will be linked to you automatically, and the iPad will return to the welcome screen after each completed review.</p><div class="feature"><span aria-hidden="true">✦</span><span><strong>One simple guest experience</strong><small>No server selection needed by the customer.</small></span></div><div class="feature"><span aria-hidden="true">↻</span><span><strong>Ready for the next guest</strong><small>Your name stays selected between feedback sessions.</small></span></div></section>
-<section class="panel"><h2>Server dashboard</h2><p>Select the staff member who is serving this guest.</p><label for="serverPicker">Your name</label><select id="serverPicker"><option value="">Loading active servers…</option></select><button id="launchBtn" disabled>Prepare customer iPad →</button><button class="secondary" id="installBtn" hidden>Install Avera on this iPad</button><div class="status" id="status" role="status" aria-live="polite"></div><div class="install-hint" id="installHint">On iPad, use Safari → Share → Add to Home Screen to place Avera on the device.</div></section>
+<div class="eyebrow">STAFF · GUEST EXPERIENCE</div>
+<h1>Who is serving this guest?</h1>
+<p class="intro">Tap your name, then hand the device to your guest. They can start their feedback immediately. Your name will be attached to their review automatically.</p>
+<section id="serverGrid" class="grid" aria-label="Active restaurant servers"><div class="empty">Loading team members…</div></section>
+<div id="state" class="state" role="status" aria-live="polite"></div>
 </main>
-<footer><span>AVERA · WORK WITH CARE</span><span>Customer feedback kiosk</span></footer>
+<footer><span>AVERA · WORK WITH CARE</span><span>Restaurant feedback device</span></footer>
 </div>
+<script src="/avera-device-sdk.js"></script>
 <script>
-const API_BASE='https://customer-feedback-rev1.onrender.com/api';
-const picker=document.getElementById('serverPicker'),launch=document.getElementById('launchBtn'),statusEl=document.getElementById('status');
-let deferredInstall=null;
-async function loadServers(){
+const grid=document.getElementById('serverGrid');
+const state=document.getElementById('state');
+const installButton=document.getElementById('installBtn');
+const device=AveraDeviceSDK.create({apiBase:'https://customer-feedback-rev1.onrender.com/api'});
+function initials(name){return String(name||'S').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+async function loadTeam(){
+ grid.innerHTML='<div class="empty">Loading team members…</div>';state.textContent='';
  try{
-  const response=await fetch(API_BASE+'/servers/active',{headers:{Accept:'application/json'},cache:'no-store'});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Could not load servers');
-  picker.innerHTML='<option value="">Choose your name</option>';
-  (Array.isArray(data)?data:[]).forEach(server=>{
-   const option=document.createElement('option');option.value=String(server.id);option.textContent=server.name;picker.appendChild(option);
+  const servers=await device.getActiveServers();
+  grid.replaceChildren();
+  if(!servers.length){grid.innerHTML='<div class="empty">No active servers are available. Please ask the restaurant manager to add or activate staff members in the admin portal.</div>';return;}
+  servers.forEach(server=>{
+   const button=document.createElement('button');button.type='button';button.className='server';
+   const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=initials(server.name);
+   const name=document.createElement('span');name.className='server-name';name.textContent=server.name||'Restaurant server';
+   const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='→';
+   button.append(avatar,name,arrow);
+   button.addEventListener('click',()=>{
+    button.disabled=true;state.textContent='Preparing the customer feedback screen…';
+    device.prepareCustomerSession({serverId:server.id});
+   });
+   grid.appendChild(button);
   });
-  if(!data.length){picker.innerHTML='<option value="">No active servers available</option>';statusEl.textContent='Ask the administrator to add or activate server names.';}
- }catch(error){picker.innerHTML='<option value="">Could not load servers</option>';statusEl.textContent=error.message||'Connection failed. Try again.';}
+ }catch(error){
+  grid.innerHTML='<div class="empty">Avera could not load the team list. Check the internet connection and try again.<br><button class="retry" id="retryBtn" type="button">Try again</button></div>';
+  document.getElementById('retryBtn').addEventListener('click',loadTeam);
+  state.textContent=error.message||'Connection unavailable.';
+ }
 }
-picker.addEventListener('change',()=>{launch.disabled=!picker.value;statusEl.textContent='';});
-launch.addEventListener('click',()=>{
- if(!picker.value)return;
- const target=new URL('/',window.location.origin);
- target.searchParams.set('device','restaurant');
- target.searchParams.set('serverId',picker.value);
- window.location.href=target.toString();
+device.registerServiceWorker();
+device.onInstallAvailable(()=>{installButton.hidden=false;});
+installButton.addEventListener('click',async()=>{
+ const result=await device.install();
+ if(result==='installed'){installButton.hidden=true;state.textContent='Avera is installed on this device.';}
+ else if(result==='ios-help'){state.textContent='In Safari, tap Share, then Add to Home Screen.';}
 });
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();deferredInstall=event;
- document.getElementById('installBtn').hidden=false;
- document.getElementById('installHint').textContent='Install Avera on this device for quick full-screen access from the Home Screen.';
-});
-document.getElementById('installBtn').addEventListener('click',async()=>{
- if(!deferredInstall)return;
- deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;
- document.getElementById('installBtn').hidden=true;
-});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js',{updateViaCache:'none'}).catch(()=>{}));}
-loadServers();
+if(device.isInstalled())installButton.hidden=true;
+loadTeam();
 </script>
 </body>
 </html>
