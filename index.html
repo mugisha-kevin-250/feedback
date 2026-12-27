@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <link rel="preload" as="image" href="/avera.png" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap">
     <link rel="icon" type="image/png" href="/avera.png">
     <link rel="apple-touch-icon" href="/avera.png">
     <meta name="theme-color" content="#4f46e5">
@@ -30,7 +33,7 @@
             justify-content: center;
             padding: 16px;
         }
-        .avera-welcome-image{height:210px;max-width:620px;margin:0 auto 24px;border-radius:26px;background:linear-gradient(90deg,rgba(32,27,23,.28),rgba(32,27,23,.05)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85') center 55%/cover no-repeat;box-shadow:0 16px 36px rgba(68,48,32,.15);animation:averaReveal .65s ease both}@keyframes averaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+        .avera-welcome-image{height:210px;max-width:620px;margin:0 auto 24px;border-radius:26px;background:linear-gradient(90deg,rgba(32,27,23,.28),rgba(32,27,23,.05)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=78') center 55%/cover no-repeat;box-shadow:0 16px 36px rgba(68,48,32,.15);animation:averaReveal .65s ease both}@keyframes averaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
         .avera-consent{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;margin:14px 0;background:#fff8ef;border:1px solid #ead7c4;border-radius:16px;color:#5b5148;font-size:.88rem;line-height:1.45;cursor:pointer}.avera-consent input{width:18px;height:18px;accent-color:#a86143;flex:0 0 auto;margin-top:2px}.table-context{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;margin:0 auto 16px;background:#f8eee5;border:1px solid #ead5c5;border-radius:30px;color:#8d5138;font-size:.85rem;letter-spacing:.08em}.table-context[hidden]{display:none}
         .avera-subscribe-panel{max-width:520px;margin:24px auto 0;padding:22px;border:1px solid #e8d8c8;border-radius:22px;background:linear-gradient(145deg,#fffaf4,#f6eee4);box-shadow:0 12px 30px rgba(55,45,35,.07)}
         .avera-subscribe-panel h3{color:#204b3a;font-size:1.25rem;margin-bottom:7px}.avera-subscribe-panel p{font-size:.95rem;line-height:1.5;color:#6b716b;margin-bottom:14px}
@@ -1006,8 +1009,8 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(202,164,93,.2),transparen
 </style>
 
 <style id="avera-vesper-inspired-welcome">
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
-body{min-height:100vh;background:#07120e url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85') center/cover fixed!important;position:relative}
+
+body{min-height:100vh;background:#07120e url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1440&q=76') center/cover fixed!important;position:relative}
 body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(2,13,9,.78),rgba(5,18,13,.58)),rgba(0,0,0,.28);backdrop-filter:blur(5px);z-index:-1;pointer-events:none}
 .tablet-container{width:min(1160px,calc(100% - 40px))!important;max-width:1160px!important;padding:clamp(18px,3vw,34px)!important;background:#001b14!important;color:#f3e7c6!important;border:1px solid rgba(225,204,155,.18)!important;border-radius:26px!important;box-shadow:0 30px 100px rgba(0,0,0,.48)!important;overflow:hidden}
 .tablet-container:has(.avera-editorial-welcome:not(.hidden)){min-height:590px}
@@ -2082,58 +2085,32 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
             return payload;
         }
 
-        // Keep the branded loader fixed on screen until API data, fonts and
-        // the welcome artwork are ready. Never reveal a partially-built page.
+        // Show the welcome page immediately. Menu data warms in the background;
+        // feedback questions are fetched when the guest chooses to start feedback.
         (async function bootstrapFeedbackApp(){
             showLoader();
             const loadingMessage = document.getElementById('loadingMessage');
             const setLoadingMessage = message => { if (loadingMessage) loadingMessage.textContent = message; };
-            if (!restaurantDevice) { dom.serverBadgeContainer.style.display = 'none'; dom.serverSelect.classList.add('hidden'); }
-            try {
-                setLoadingMessage('Preparing the menu and guest experience…');
-                // The welcome page must never depend on optional menu or server
-                // data. Load startup data independently so one failed endpoint
-                // cannot keep every customer behind the full-screen loader.
-                const startupTasks = [loadQuestions(false), preloadMenuData()];
-                if (restaurantDevice) startupTasks.push(loadServers(false));
-                const startupResults = await Promise.allSettled(startupTasks);
-                startupResults.forEach((result, index) => {
-                    if (result.status === 'rejected') {
-                        console.warn('Avera startup request failed:', index, result.reason);
-                    }
-                });
-
-                if (!questions.length) {
-                    console.warn('Feedback questions are not ready; they will be retried when the guest starts feedback.');
-                }
-
-                setLoadingMessage('Preparing the welcome page…');
-                if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-                const welcomeImage = document.querySelector('.avera-welcome-image');
-                if (welcomeImage) {
-                    const background = getComputedStyle(welcomeImage).backgroundImage;
-                    const imageUrl = background && background.match(/url\(["']?(.*?)["']?\)/);
-                    if (imageUrl && imageUrl[1]) {
-                        await new Promise(resolve => {
-                            const image = new Image();
-                            image.onload = resolve;
-                            image.onerror = resolve;
-                            image.src = imageUrl[1];
-                            if (image.complete) resolve();
-                        });
-                    }
-                }
-
-                renderAllQuestions();
-                goToStep(restaurantDevice && !assignedKiosk ? 0 : 1);
-                requestAnimationFrame(() => requestAnimationFrame(hideLoader));
-            } catch (error) {
-                console.error('Avera startup failed:', error);
-                setLoadingMessage('Avera could not finish loading. Please check your connection and reload.');
-                // Keep the branded loader visible instead of exposing an empty or
-                // partially-loaded welcome screen.
+            if (!restaurantDevice) {
+                dom.serverBadgeContainer.style.display = 'none';
+                dom.serverSelect.classList.add('hidden');
             }
+
+            setLoadingMessage('Preparing your Avera experience…');
+
+            // Menu data is useful to the menu page, but must never delay the welcome screen.
+            preloadMenuData().catch(error => {
+                console.warn('Avera menu preloading will retry when needed:', error);
+            });
+
+            // The restaurant staff picker needs its server list before it can be used.
+            if (restaurantDevice) {
+                await loadServers(false);
+            }
+
+            renderAllQuestions();
+            goToStep(restaurantDevice && !assignedKiosk ? 0 : 1);
+            requestAnimationFrame(() => requestAnimationFrame(hideLoader));
         })();
     })();
 </script>
