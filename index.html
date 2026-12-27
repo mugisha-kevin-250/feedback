@@ -2245,7 +2245,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
   let index = 0;
   const typeNext = () => {
     if (index >= characters.length) {
-      window.setTimeout(() => cursor.remove(), 2600);
+      // Keep the blinking cursor visible after typing is complete.
       return;
     }
     characters[index].style.visibility = 'visible';
