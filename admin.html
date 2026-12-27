@@ -1155,6 +1155,29 @@ body{isolation:isolate}
 .avera-wa-actions{display:flex;gap:9px;flex-wrap:wrap}.avera-wa-actions button:disabled{opacity:.45;cursor:not-allowed}.avera-wa-note{margin:14px 0 0}.avera-invite-customer{border:1px solid #b8d9c2;background:#edf8ef;color:#176338;border-radius:8px;padding:7px 10px;font-weight:750;cursor:pointer;margin:3px}
 @media(max-width:600px){.avera-whatsapp-card{padding:15px}.avera-wa-actions button{width:100%}}
 </style>
+<style id="avera-feedback-cards-style">
+.avera-feedback-intro{margin:0 0 20px;padding:22px 24px;border:1px solid #e5e9df;border-radius:20px;background:linear-gradient(125deg,#fffdf8,#f1f7ef);box-shadow:0 8px 24px rgba(33,59,42,.045)}
+.avera-feedback-intro h2{margin:7px 0 5px;color:#1e3d2c;font-size:1.45rem}.avera-feedback-intro p{color:#647368;line-height:1.55;font-size:.93rem}
+.avera-feedback-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
+.avera-feedback-card{position:relative;min-width:0;padding:20px;border:1px solid #e5e8df;border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(35,54,40,.07);transition:transform .2s ease,box-shadow .2s ease}
+.avera-feedback-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(35,54,40,.11)}
+.avera-feedback-top{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.avera-feedback-mood{position:relative;flex:0 0 92px;display:grid;place-items:center;min-height:104px}
+.avera-feedback-emoji{font-size:4.25rem;line-height:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.1))}
+.avera-feedback-thought{position:absolute;left:67px;top:-5px;z-index:1;width:min(260px,calc(100vw - 190px));min-height:54px;padding:10px 12px;border:1px solid #e7e6dc;border-radius:15px 15px 15px 4px;background:#fffdf5;color:#34483a;font-size:.82rem;line-height:1.4;box-shadow:0 5px 14px rgba(40,50,35,.09);overflow-wrap:anywhere}
+.avera-feedback-thought:after{content:"";position:absolute;left:-7px;bottom:10px;width:12px;height:12px;background:#fffdf5;border-left:1px solid #e7e6dc;border-bottom:1px solid #e7e6dc;transform:rotate(45deg)}
+.avera-feedback-person{flex:1;min-width:0;padding-top:8px}.avera-feedback-person h3{font-size:1.08rem;color:#20392b;margin:0 0 5px;overflow-wrap:anywhere}.avera-feedback-contact{font-size:.8rem;line-height:1.5;color:#718076;overflow-wrap:anywhere}
+.avera-feedback-mood-label{display:inline-flex;margin-top:9px;padding:5px 9px;border-radius:999px;font-size:.74rem;font-weight:800}
+.avera-feedback-mood-label.mood-positive{background:#e8f5eb;color:#24613b}.avera-feedback-mood-label.mood-negative{background:#fff0e9;color:#a4472c}.avera-feedback-mood-label.mood-neutral{background:#f1f2ef;color:#606b63}
+.avera-feedback-context{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 14px}.avera-feedback-context span{padding:6px 9px;border-radius:9px;background:#f5f7f3;color:#5c6c60;font-size:.76rem;font-weight:650}
+.avera-feedback-details{border-top:1px solid #edf0e9;padding-top:12px}.avera-feedback-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;color:#24583b;font-weight:800;font-size:.88rem;padding:8px 2px}.avera-feedback-details summary::-webkit-details-marker{display:none}.avera-feedback-details summary:after{content:"＋";display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf5ee;color:#27613f;font-size:1rem}.avera-feedback-details[open] summary:after{content:"−"}
+.avera-feedback-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 4px}.avera-feedback-detail{padding:12px;border:1px solid #edf0e9;border-radius:13px;background:#fbfcfa;min-width:0}.avera-feedback-detail small{display:block;margin-bottom:6px;color:#819087;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.avera-feedback-detail strong{display:block;color:#2b4032;font-size:.9rem;overflow-wrap:anywhere}
+.avera-feedback-full-comment{grid-column:1/-1}.avera-feedback-full-comment .avera-feedback-comment-body{color:#53645a;font-size:.86rem;line-height:1.6;overflow-wrap:anywhere}
+.avera-feedback-card .avera-delete-record{margin:0;padding:8px 12px}.avera-feedback-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.avera-feedback-empty{padding:36px 18px;border:1px dashed #d9e2d8;border-radius:18px;background:#fbfdfb;text-align:center;color:#77857a}
+@media(max-width:520px){.avera-feedback-card{padding:16px;border-radius:18px}.avera-feedback-top{gap:9px}.avera-feedback-mood{flex-basis:70px;min-height:94px}.avera-feedback-emoji{font-size:3.5rem}.avera-feedback-thought{left:49px;top:-8px;width:min(220px,calc(100vw - 145px));font-size:.75rem;padding:8px 9px}.avera-feedback-person{padding-top:34px}.avera-feedback-detail-grid{gap:7px}.avera-feedback-detail{padding:10px}.avera-feedback-intro{padding:18px}}
+@media(prefers-reduced-motion:reduce){.avera-feedback-card{transition:none}.avera-feedback-card:hover{transform:none}}
+</style>
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
@@ -1241,12 +1264,12 @@ body{isolation:isolate}
         </div>
 
          <div id="tabFeedback" class="tab-content">
-             <div class="table-wrapper" style="overflow-x: auto;">
-                 <table>
-                      <thead><tr><th>Customer</th><th>Customer Mood</th><th>Table</th><th>Server</th><th>Overall</th><th>Server Rating</th><th>Written Feedback</th><th>Will Return</th><th>Date</th><th>Actions</th></tr></thead>
-                      <tbody id="feedbackTableBody"></tbody>
-                 </table>
-             </div>
+             <section class="avera-feedback-intro">
+               <span class="avera-section-kicker">GUEST VOICE · EVERY VISIT MATTERS</span>
+               <h2>Customer feedback</h2>
+               <p>Read each guest experience, understand their mood, and open the details when you need ratings or actions.</p>
+             </section>
+             <div id="feedbackTableBody" class="avera-feedback-cards" aria-live="polite"></div>
          </div>
 
          <div id="tabCustomers" class="tab-content"><section class="recent-card"><h2>Customer directory</h2><p style="color:#6b7280;margin:8px 0 18px">Search guest details, check subscription status, or call them directly.</p>
@@ -1918,23 +1941,48 @@ body{isolation:isolate}
                         : '<span style="color:#94a3b8;">-</span>';
                 const overallRating = typeof f.overallRating === 'object' ? JSON.stringify(f.overallRating) : (f.overallRating || 0);
                 const serverRating = typeof f.serverRating === 'object' ? JSON.stringify(f.serverRating) : (f.serverRating || 0);
+                const customerName = f.customerName ? escapeHtml(f.customerName) : 'Anonymous guest';
+                const customerContact = [f.customerEmail, f.customerPhone].filter(Boolean).map(escapeHtml).join(' · ');
+                const feedbackPlain = (f.textAnswers && f.textAnswers.length)
+                    ? f.textAnswers.map(ta => ta.answer || '').filter(Boolean).join(' · ')
+                    : (f.comment || '');
+                const thoughtText = feedbackPlain ? escapeHtml(feedbackPlain) : 'This guest did not leave a written comment.';
+                const dateText = f.createdAt && !Number.isNaN(new Date(f.createdAt).getTime()) ? new Date(f.createdAt).toLocaleDateString() : '—';
+                const returnLabel = f.recommendation === 'Yes' ? 'Will Return' : f.recommendation === 'No' ? 'Will Not Return' : 'Not answered';
+                const returnTone = f.recommendation === 'Yes' ? 'color:#267244' : f.recommendation === 'No' ? 'color:#b34a36' : 'color:#718076';
                 return `
-                    <tr>
-                        <td>${customerInfo}</td>
-                        <td><span class="avera-mood-chip mood-${mood.tone}" title="${escapeHtml(mood.label)}">${mood.emoji} ${escapeHtml(mood.label)}</span></td>
-                        <td>${f.tableNumber ? 'Table ' + escapeHtml(f.tableNumber) : '—'}</td>
-                        <td>${escapeHtml(f.serverName || 'Unknown')}</td>
-                        <td>⭐ ${overallRating}</td>
-                        <td>⭐ ${serverRating}</td>
-                        <td style="max-width: 300px; white-space: normal;">${feedbackText}</td>
-                        <td>${recommendation}</td>
-                        <td>${new Date(f.createdAt).toLocaleDateString()}</td>
-                        <td><button type="button" class="avera-delete-record" data-delete-feedback="${escapeHtml(String(f.id))}">Delete</button></td>
-                    </tr>
+                    <article class="avera-feedback-card">
+                      <div class="avera-feedback-top">
+                        <div class="avera-feedback-mood" aria-label="${escapeHtml(mood.label)}">
+                          <span class="avera-feedback-emoji" aria-hidden="true">${mood.emoji}</span>
+                          <div class="avera-feedback-thought">${thoughtText}</div>
+                        </div>
+                        <div class="avera-feedback-person">
+                          <h3>${customerName}</h3>
+                          <div class="avera-feedback-contact">${customerContact || 'Contact details not provided'}</div>
+                          <span class="avera-feedback-mood-label mood-${mood.tone}">${mood.emoji} ${escapeHtml(mood.label)}</span>
+                        </div>
+                      </div>
+                      <div class="avera-feedback-context">
+                        <span>♟ ${f.tableNumber ? 'Table ' + escapeHtml(f.tableNumber) : 'No table recorded'}</span>
+                        <span>♧ Server: ${escapeHtml(f.serverName || 'Unknown')}</span>
+                      </div>
+                      <details class="avera-feedback-details">
+                        <summary>View ratings, return status &amp; actions</summary>
+                        <div class="avera-feedback-detail-grid">
+                          <div class="avera-feedback-detail"><small>Overall</small><strong>⭐ ${escapeHtml(String(overallRating))}</strong></div>
+                          <div class="avera-feedback-detail"><small>Server Rating</small><strong>⭐ ${escapeHtml(String(serverRating))}</strong></div>
+                          <div class="avera-feedback-detail"><small>Will Return</small><strong style="${returnTone}">${returnLabel}</strong></div>
+                          <div class="avera-feedback-detail"><small>Date</small><strong>${escapeHtml(dateText)}</strong></div>
+                          <div class="avera-feedback-detail avera-feedback-full-comment"><small>Written Feedback</small><div class="avera-feedback-comment-body">${feedbackText}</div></div>
+                        </div>
+                        <div class="avera-feedback-actions"><button type="button" class="avera-delete-record" data-delete-feedback="${escapeHtml(String(f.id))}">Delete feedback</button></div>
+                      </details>
+                    </article>
                 `;
             }).join('');
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999;">No feedback found</td></tr>';
+                tbody.innerHTML = '<div class="avera-feedback-empty">No customer feedback has been received yet.</div>';
             }
         }
 
