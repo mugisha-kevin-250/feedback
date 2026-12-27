@@ -1955,7 +1955,7 @@ body{isolation:isolate}
                     <article class="avera-feedback-card">
                       <div class="avera-feedback-person">
                         <h3>${customerName}</h3>
-                        <div class="avera-feedback-contact">${customerEmail}</div>
+                        <div class="avera-feedback-contact avera-feedback-mood-label mood-${mood.tone}">${mood.emoji} ${escapeHtml(mood.label)}</div>
                       </div>
                       <div class="avera-feedback-top">
                         <div class="avera-feedback-mood" aria-label="${escapeHtml(mood.label)}">
@@ -1975,6 +1975,7 @@ body{isolation:isolate}
                           <div class="avera-feedback-detail"><small>Server Rating</small><strong>⭐ ${escapeHtml(String(serverRating))}</strong></div>
                           <div class="avera-feedback-detail"><small>Will Return</small><strong style="${returnTone}">${returnLabel}</strong></div>
                           <div class="avera-feedback-detail"><small>Phone number</small><strong>${customerPhone}</strong></div>
+                          <div class="avera-feedback-detail"><small>Email</small><strong>${customerEmail}</strong></div>
                           <div class="avera-feedback-detail"><small>Date</small><strong>${escapeHtml(dateText)}</strong></div>
                           <div class="avera-feedback-detail avera-feedback-full-comment"><small>Written Feedback</small><div class="avera-feedback-comment-body">${feedbackText}</div></div>
                         </div>
