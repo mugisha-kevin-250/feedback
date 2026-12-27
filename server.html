@@ -21,8 +21,30 @@ main{flex:1;padding:clamp(28px,6vw,62px);display:flex;flex-direction:column;just
 footer{padding:17px clamp(18px,4vw,34px);border-top:1px solid #fff2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aebdaf;font-size:.78rem}
 @media(max-width:560px){.app{min-height:calc(100dvh - 28px);border-radius:22px}header{padding:15px}.brand img{width:40px;height:40px}.link{display:none}main{padding:28px 19px}.server{min-height:82px}footer{padding:14px 18px}}
 </style>
+<style id="avera-device-premium">
+:root{--device-green:#173f31;--device-gold:#d6ad69;--device-ink:#26392f;--device-paper:#fffaf2}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.56),transparent 38%),radial-gradient(circle at 12% 15%,rgba(214,173,105,.18),transparent 27%),linear-gradient(145deg,#f8f3e9 0%,#efe7da 55%,#f7f0e5 100%)!important;color:var(--device-ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#b98d55 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+.app{position:relative;isolation:isolate;width:min(1080px,100%);min-height:min(780px,calc(100vh - 40px));background:rgba(255,250,242,.91);border:1px solid rgba(174,135,78,.27);box-shadow:0 30px 90px rgba(47,57,43,.16);backdrop-filter:blur(14px)}
+header{border-bottom:1px solid #e8ddcc}.brand{color:#244936}.brand small{color:#a77a3c}
+main{padding:clamp(30px,6vw,72px)}.eyebrow{color:#a77a3c}.intro{color:#6e786f}
+h1{color:#203c30!important;max-width:760px}.server{position:relative;overflow:hidden;min-height:112px;border:1px solid #e5d6bf;background:linear-gradient(145deg,#fffdf8,#f4ecdf);color:#294536;box-shadow:0 12px 28px rgba(55,62,48,.08);font-size:1rem}
+.server::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-55px;top:-65px;background:radial-gradient(circle,rgba(214,173,105,.18),transparent 70%);pointer-events:none}
+.server:hover,.server:focus-visible{border-color:#bd9658;background:linear-gradient(145deg,#fffdf8,#f5ead8);box-shadow:0 18px 34px rgba(55,62,48,.13)}
+.avatar{background:linear-gradient(145deg,#214f3b,#173f31);color:#f4d49a;box-shadow:0 7px 16px #173f3125}
+.server-name{display:grid;gap:5px}.server-meta{font-size:.78rem;color:#8a7961;font-weight:600;letter-spacing:.02em}.server-stars{color:#c39239;letter-spacing:1px;font-size:.9rem}.server-crown{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:auto;border-radius:9px;background:linear-gradient(145deg,#f6e6b9,#d6ad69);color:#694c1d;box-shadow:0 4px 12px #bd965833;animation:crownFloat 2.8s ease-in-out infinite}
+.server .arrow{color:#a77a3c}.install{color:#765322;border-color:#d9c39e;background:#fffaf0}.state{color:#8b632b}
+footer{color:#887b69;border-top-color:#e8ddcc}
+.float-icon{position:fixed;z-index:0;pointer-events:none;opacity:.28;color:#bd9658;animation:iconDrift 7s ease-in-out infinite}
+.float-icon.one{left:5%;top:23%;font-size:28px}.float-icon.two{right:6%;top:19%;font-size:34px;animation-delay:-2s}.float-icon.three{left:9%;bottom:13%;font-size:24px;animation-delay:-4s}.float-icon.four{right:10%;bottom:12%;font-size:30px;animation-delay:-1s}
+@keyframes iconDrift{0%,100%{transform:translate3d(0,0,0) rotate(-8deg)}50%{transform:translate3d(9px,-18px,0) rotate(10deg)}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@media(max-width:560px){.app{min-height:calc(100dvh - 28px)}.server{min-height:94px}}
+@media(prefers-reduced-motion:reduce){.float-icon,.server-crown{animation:none!important}}
+</style>
 </head>
 <body>
+<span class="float-icon one" aria-hidden="true">✦</span><span class="float-icon two" aria-hidden="true">✧</span><span class="float-icon three" aria-hidden="true">❋</span><span class="float-icon four" aria-hidden="true">✦</span>
 <div class="app">
 <header><div class="brand"><img src="/avera.png" alt="Avera"><span>AVERA<small>RESTAURANT</small></span></div><div class="header-actions"><button class="install" id="installBtn" type="button">Install app</button><a class="link" href="/admin.html">Admin portal ↗</a></div></header>
 <main>
@@ -50,9 +72,17 @@ async function loadTeam(){
   servers.forEach(server=>{
    const button=document.createElement('button');button.type='button';button.className='server';
    const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=initials(server.name);
-   const name=document.createElement('span');name.className='server-name';name.textContent=server.name||'Restaurant server';
+   const name=document.createElement('span');name.className='server-name';
+   const nameText=document.createElement('strong');nameText.textContent=server.name||'Restaurant server';name.append(nameText);
+   const rating=Number(server.avgRating||0), reviews=Number(server.reviewCount||0);
+   const stars=document.createElement('span');stars.className='server-stars';
+   stars.textContent=rating>0?'★'.repeat(Math.max(0,Math.min(5,Math.round(rating))))+'☆'.repeat(Math.max(0,5-Math.round(rating)))+' '+rating.toFixed(1):'New team member';
+   name.append(stars);
+   if(reviews>0){const meta=document.createElement('small');meta.className='server-meta';meta.textContent=reviews+' customer rating'+(reviews===1?'':'s');name.append(meta);}
+   const crown=rating>=4.7&&reviews>=3?document.createElement('span'):null;
+   if(crown){crown.className='server-crown';crown.textContent='♛';crown.title='Top-rated server';crown.setAttribute('aria-label','Top-rated server');}
    const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='→';
-   button.append(avatar,name,arrow);
+   button.append(avatar,name);if(crown)button.append(crown);button.append(arrow);
    button.addEventListener('click',()=>{
     button.disabled=true;state.textContent='Preparing the customer feedback screen…';
     device.prepareCustomerSession({serverId:server.id});
