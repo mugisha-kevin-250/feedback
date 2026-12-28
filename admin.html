@@ -1358,10 +1358,19 @@ document.addEventListener('click',function(event){
 .menu-admin-product-info>span{min-width:0}
 .menu-admin-product-thumb{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:10px;border:1px solid #dce5dc;background:#f1f4f0}
 @media(max-width:650px){#menuProductImagePreview{width:100%;max-height:220px}.menu-admin-product-thumb{width:50px;height:50px;flex-basis:50px}}
-</style></head>
+</style>
+<style id="avera-auth-startup">
+#authBootScreen{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#10291f,#183d2e 52%,#0b1c16)}
+.auth-boot-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 34px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(255,255,255,.08);color:#fff;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.auth-boot-card img{width:54px;height:54px;object-fit:contain}.auth-boot-card strong{font-size:1rem}.auth-boot-card small{color:#cbd9d0}
+.auth-boot-spinner{width:24px;height:24px;border:3px solid rgba(255,255,255,.25);border-top-color:#d5b477;border-radius:50%;animation:averaAuthSpin .75s linear infinite}
+@keyframes averaAuthSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-boot-spinner{animation:none}}
+</style>
+</head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
-    <div id="loginOverlay"><div class="login-layout"><section class="login-about">
+    <div id="authBootScreen" role="status" aria-live="polite"><div class="auth-boot-card"><img src="/avera.png" alt=""><span class="auth-boot-spinner"></span><strong>Restoring your secure session</strong><small>Please wait a moment.</small></div></div><div id="loginOverlay" class="hidden"><div class="login-layout"><section class="login-about">
 <div class="login-about-brand"><img src="/avera.png" alt="Avera"><span>AVERA</span></div><span class="login-eyebrow">RESTAURANT EXPERIENCE PLATFORM</span>
 <h1>Every visit has a story. Listen to every guest.</h1><p>Avera brings customer feedback, team performance and guest communication together in one secure workspace.</p>
 <div class="login-feature"><i class="fas fa-chart-line"></i><span><strong>Understand every experience</strong><small>Turn feedback into practical service insights.</small></span></div>
@@ -1592,14 +1601,21 @@ document.addEventListener('click',function(event){
             return data;
         }
 
+        function hideAuthBootScreen() {
+            const boot = document.getElementById('authBootScreen');
+            if (boot) boot.style.display = 'none';
+        }
+
         function showLogin() {
+            hideAuthBootScreen();
             document.getElementById('loginOverlay').classList.remove('hidden');
             document.getElementById('adminPage').style.display = 'none';
         }
 
         function showAdmin() {
+            hideAuthBootScreen();
             document.getElementById('loginOverlay').classList.add('hidden');
-            document.getElementById('adminPage').style.display = 'flex';
+            document.getElementById('adminPage').style.display = 'grid';
         }
 
         async function login() {
