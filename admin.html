@@ -2640,5 +2640,31 @@ document.addEventListener('click',function(event){
 })();
 </script>
 
+
+
+<style id="avera-desktop-tablet-fixed-sidebar">
+/* Desktop + iPad: keep navigation anchored while only the dashboard content scrolls. */
+@media (min-width:769px) {
+  html,body{min-height:100%;height:auto}
+  body{padding:16px!important;overflow-x:hidden}
+  .admin-page{display:grid!important;grid-template-columns:clamp(218px,23vw,270px) minmax(0,1fr)!important;align-items:start!important;gap:clamp(14px,1.8vw,24px)!important;width:100%!important;max-width:none!important;margin:0!important}
+  .admin-sidebar{position:sticky!important;top:16px!important;align-self:start!important;width:auto!important;min-width:0!important;height:calc(100vh - 32px)!important;height:calc(100dvh - 32px)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:clamp(12px,1.35vw,19px)!important}
+  .admin-sidebar .page-header{flex:0 0 auto!important;margin-bottom:8px!important;padding-bottom:12px!important;gap:10px!important}
+  .admin-sidebar .page-header h1{font-size:clamp(1.08rem,1.55vw,1.4rem)!important}
+  .admin-sidebar .logout-btn{width:100%!important;min-height:36px!important;padding:7px 10px!important}
+  .admin-sidebar .tabs{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:clamp(3px,.45vh,6px)!important;min-height:0!important;overflow:hidden!important;padding:8px 2px!important;margin:0!important}
+  .admin-sidebar .tabs button{flex:0 1 auto!important;width:100%!important;min-height:0!important;padding:clamp(7px,1.05vh,11px) 10px!important;font-size:clamp(.74rem,.88vw,.88rem)!important;line-height:1.2!important;white-space:normal!important}
+  .admin-sidebar .avera-server-kiosk-link{flex:0 0 auto!important;margin:8px 0 0!important;padding:10px!important;font-size:.78rem!important}
+  .admin-main{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important}
+}
+@media (min-width:769px) and (max-width:1050px){
+  body{padding:12px!important}
+  .admin-page{grid-template-columns:218px minmax(0,1fr)!important;gap:12px!important}
+  .admin-sidebar{top:12px!important;height:calc(100vh - 24px)!important;height:calc(100dvh - 24px)!important;padding:11px!important}
+  .admin-sidebar .tabs button{font-size:.74rem!important;padding:7px 8px!important}
+  .admin-main{padding:16px!important}
+}
+</style>
+
 </body>
 </html>
