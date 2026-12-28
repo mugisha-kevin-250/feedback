@@ -2283,6 +2283,26 @@ app.patch('/api/menu/orders/public/:token',async(req,res)=>{
     res.set('Cache-Control','no-store');res.json({success:true,publicToken:token,totalAmount:total,orderUrl:getMenuOrderPageUrl(req,token)});
   }catch(e){console.error('Automatic menu order update failed:',e);res.status(e.status||500).json({error:e.message||'Could not update the order QR code.'});}
 });
+app.post('/api/menu/orders/public/:token/complete',async(req,res)=>{
+  try{
+    const token=String(req.params.token||'');
+    if(!/^[a-f0-9]{48}$/.test(token))return res.status(404).json({error:'Order not found.'});
+    const now=new Date();
+    if(isMongoConnected){
+      const db=mongoose.connection.db;
+      const order=await db.collection('menu_orders').findOne({public_token:token});
+      if(!order)return res.status(404).json({error:'Order not found.'});
+      if(order.status==='cancelled')return res.status(409).json({error:'This order was cancelled.'});
+      if(order.status!=='completed')await db.collection('menu_orders').updateOne({public_token:token,status:{$ne:'completed'}},{$set:{status:'completed',completed_at:now,updated_at:now}});
+    }else{
+      const order=(fallbackData.menuOrders||[]).find(x=>x.public_token===token);
+      if(!order)return res.status(404).json({error:'Order not found.'});
+      if(order.status==='cancelled')return res.status(409).json({error:'This order was cancelled.'});
+      if(order.status!=='completed'){order.status='completed';order.completed_at=now.toISOString();order.updated_at=now.toISOString();saveFallbackDataToFile();}
+    }
+    res.json({success:true,status:'completed',completedAt:now});
+  }catch(e){console.error('Order sale confirmation failed:',e);res.status(500).json({error:'Could not confirm this sale.'});}
+});
 app.get('/api/menu/orders/public/:token', async (req,res)=>{
   try{
     const token=String(req.params.token||'');
@@ -2298,10 +2318,25 @@ app.get('/api/menu/orders/public/:token', async (req,res)=>{
 app.get('/api/admin/menu/orders', authenticateToken, async (req,res)=>{
   try{
     let rows=[];
-    if(isMongoConnected) rows=await mongoose.connection.db.collection('menu_orders').find({}).sort({created_at:-1}).limit(200).toArray();
+    if(isMongoConnected) rows=await mongoose.connection.db.collection('menu_orders').find({}).sort({created_at:-1}).toArray();
     else rows=(fallbackData.menuOrders||[]).slice().reverse().slice(0,200);
     res.json(rows.map(o=>({id:String(o._id||o.id),serverName:o.server_name||'Any available server',items:(o.items||[]).map(x=>({name:x.name,quantity:x.quantity,unitPrice:x.unit_price,lineTotal:x.line_total})),totalAmount:Number(o.total_amount||0),status:o.status||'pending',createdAt:o.created_at})));
   }catch(e){console.error(e);res.status(500).json({error:'Failed to load menu orders'});}
+});
+app.delete('/api/admin/menu/orders/completed',authenticateToken,async(req,res)=>{
+  try{
+    let deletedCount=0;
+    if(isMongoConnected){
+      const result=await mongoose.connection.db.collection('menu_orders').deleteMany({status:'completed'});
+      deletedCount=result.deletedCount||0;
+    }else{
+      const before=(fallbackData.menuOrders||[]).length;
+      fallbackData.menuOrders=(fallbackData.menuOrders||[]).filter(o=>o.status!=='completed');
+      deletedCount=before-fallbackData.menuOrders.length;
+      saveFallbackDataToFile();
+    }
+    res.json({success:true,deletedCount});
+  }catch(e){console.error('Completed sales deletion failed:',e);res.status(500).json({error:'Could not delete completed sales.'});}
 });
 app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
   const status=String(req.body.status||'');
