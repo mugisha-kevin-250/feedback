@@ -131,8 +131,8 @@ mongoose.connect(resolvedMongoUri, {
     console.log('✅ MongoDB connected successfully');
     isMongoConnected = true;
     seedDatabase()
-        .then(() => seedAveraMenuCatalogue())
-        .catch(err => console.error('Avera menu catalogue seed failed:', err));
+        .then(() => clearAveraMenuProductsOnce())
+        .catch(err => console.error('Avera menu initialization failed:', err));
 })
 .catch(err => {
     console.error('❌ MongoDB connection error:', err.message);
@@ -302,6 +302,22 @@ async function seedDatabase() {
     } catch (err) {
         console.error('Error seeding database:', err);
     }
+}
+
+// Clear the old starter/demo catalogue exactly once. Categories, menu orders,
+// feedback, customers, accounts and restaurant settings are intentionally retained.
+async function clearAveraMenuProductsOnce() {
+    if (!isMongoConnected) return;
+    const db = mongoose.connection.db;
+    const migrations = db.collection('system_migrations');
+    const migrationId = 'avera-empty-menu-2026-12';
+    if (await migrations.findOne({ _id: migrationId })) {
+        console.log('Avera menu reset already completed; existing products preserved.');
+        return;
+    }
+    const result = await db.collection('menu_products').deleteMany({});
+    await migrations.insertOne({ _id: migrationId, completed_at: new Date(), deleted_count: result.deletedCount || 0 });
+    console.log('Avera starter menu cleared once:', result.deletedCount || 0, 'products removed.');
 }
 
 // =============================================
@@ -2275,7 +2291,7 @@ app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
 // Avera digital menu API. Public reads; admin-only writes.
 function menuPublicShape(doc) { return { id: String(doc._id || doc.id), name: doc.name, description: doc.description || '', price: Number(doc.price || 0), category_id: String(doc.category_id || ''), image_url: doc.image_url || '', available: doc.available !== false }; }
 function menuIdFilter(id) { return mongoose.Types.ObjectId.isValid(id) ? { _id: new mongoose.Types.ObjectId(id) } : { _id: id }; }
-app.get('/api/menu/categories', async (req,res) => { try { const visibleProducts = isMongoConnected ? await mongoose.connection.db.collection('menu_products').find({available:{$ne:false}},{projection:{category_id:1}}).toArray() : (fallbackData?.menuProducts||[]).filter(p=>p.available!==false); const ids=new Set(visibleProducts.map(p=>String(p.category_id||''))); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]).filter(x=>x.active!==false); res.json(rows.filter(x=>ids.has(String(x._id||x.id))).map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
+app.get('/api/menu/categories', async (req,res) => { try { const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({active:{$ne:false}}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]).filter(x=>x.active!==false); res.json(rows.map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||''}))); } catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});} });
 app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false}}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
 app.get('/api/admin/menu/categories',authenticateToken,async(req,res)=>{try{const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]);res.json(rows.map(x=>({id:String(x._id||x.id),name:x.name,description:x.description||'',active:x.active!==false})));}catch(e){console.error(e);res.status(500).json({error:'Failed to load categories'});}});
 app.post('/api/admin/menu/categories',authenticateToken,async(req,res)=>{const name=String(req.body.name||'').trim();if(!name)return res.status(400).json({error:'Category name is required'});try{const d={name,description:String(req.body.description||'').trim(),active:true,created_at:new Date(),updated_at:new Date()};if(isMongoConnected){const r=await mongoose.connection.db.collection('menu_categories').insertOne(d);d._id=r.insertedId;}else{d.id=generateId();fallbackData.menuCategories||=[];fallbackData.menuCategories.push(d);saveFallbackDataToFile();}res.status(201).json({id:String(d._id||d.id),name:d.name,description:d.description,active:true});}catch(e){console.error(e);res.status(500).json({error:'Failed to create category'});}});
@@ -2411,13 +2427,7 @@ async function seedAveraMenuCatalogue() {
 
 // Manual retry endpoint. It is idempotent and writes directly to MongoDB.
 app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
-  try {
-    const result = await seedAveraMenuCatalogue();
-    res.json({success:true,...result,skipped:result.missingImages||0,message:'Catalogue refresh complete: '+result.inserted+' products added; '+result.updatedImages+' images assigned or corrected; '+result.duplicateImagesReplaced+' duplicate images replaced; '+result.missingImages+' products skipped or hidden because no suitable image was found.'});
-  } catch (error) {
-    console.error('Starter catalogue import failed:',error);
-    res.status(500).json({error:'Could not save the starter catalogue to the database.'});
-  }
+  res.status(410).json({error:'The demo starter catalogue has been retired. Add your own products from Menu Management.'});
 });
 
 // =============================================
