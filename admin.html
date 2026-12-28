@@ -1316,6 +1316,39 @@ body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
 }
 </style>
 
+<style id="avera-admin-tab-entry-fix">
+@media (prefers-reduced-motion: no-preference) {
+  .admin-main > .tab-content.active { animation: averaAdminPanelIn .55s cubic-bezier(.2,.75,.25,1) both !important; }
+  .admin-main > .tab-content.active h1,
+  .admin-main > .tab-content.active h2,
+  .admin-main > .tab-content.active h3,
+  .admin-main > .tab-content.active p,
+  .admin-main > .tab-content.active label { animation: averaAdminLeftIn .65s cubic-bezier(.2,.75,.25,1) both; }
+  .admin-main > .tab-content.active img,
+  .admin-main > .tab-content.active picture { animation: averaAdminLeftIn .7s cubic-bezier(.2,.75,.25,1) both; }
+  .admin-main > .tab-content.active button,
+  .admin-main > .tab-content.active input[type=submit] { animation: averaAdminRightIn .62s cubic-bezier(.2,.75,.25,1) both; }
+}
+@keyframes averaAdminPanelIn { from {opacity:0;transform:translateY(16px)} to {opacity:1;transform:translateY(0)} }
+@keyframes averaAdminLeftIn { from {opacity:0;transform:translateX(-24px)} to {opacity:1;transform:translateX(0)} }
+@keyframes averaAdminRightIn { from {opacity:0;transform:translateX(24px)} to {opacity:1;transform:translateX(0)} }
+</style>
+<script id="avera-admin-tab-entry-replay">
+document.addEventListener('click',function(event){
+  const tabButton=event.target.closest('#adminTabs button[data-tab], .admin-main button[data-tab]');
+  if(!tabButton || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const panel=document.getElementById(tabButton.dataset.tab);
+  if(!panel) return;
+  requestAnimationFrame(function(){
+    const targets=panel.querySelectorAll('h1,h2,h3,p,label,img,picture,button,input[type=submit]');
+    [panel,...targets].forEach(function(el){
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.removeProperty('animation');
+    });
+  });
+});
+</script>
 </head>
 <body>
     <canvas id="averaThreeScene" aria-hidden="true"></canvas>
