@@ -1838,7 +1838,10 @@ document.addEventListener('click',function(event){
           if(!value){productImagePreviewStatus.textContent='Enter an HTTPS image URL to preview the product photo before publishing.';return;}
           if(!/^https:\/\//i.test(value)){productImagePreviewStatus.textContent='Please use a secure HTTPS image URL.';return;}
           productImageIsLoaded=true;
-          productImagePreviewStatus.textContent='Avera will import this HTTPS link and store its own copy when you save. External image-host restrictions will not affect the customer menu.';
+          productImagePreviewStatus.textContent='Checking the image link through Avera when you save. Some image sites block browser previews, but Avera will import the actual image file.';
+          productImagePreview.onload=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.add('visible');productImagePreviewStatus.textContent='Image preview loaded. Avera will store its own copy when you save.';};
+          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='Browser preview is blocked by the image host. You can still save: Avera will try importing the image directly.';};
+          productImagePreview.src=value;
         }
         const productImageFile=document.getElementById('menuProductImageFile');
         productImageFile.addEventListener('change',()=>{
