@@ -2697,5 +2697,55 @@ document.addEventListener('click',function(event){
 
 </style>
 
+
+<style id="avera-sidebar-fixed-position-final">
+/* Keep the admin navigation fixed to the viewport; the dashboard remains the scrolling area. */
+@media (min-width:601px) {
+  html, body { min-height:100%; }
+  .admin-page { display:block!important; width:100%!important; max-width:none!important; margin:0!important; }
+  .admin-sidebar {
+    position:fixed!important;
+    left:16px!important;
+    top:16px!important;
+    bottom:16px!important;
+    width:clamp(218px,23vw,270px)!important;
+    height:auto!important;
+    max-height:none!important;
+    z-index:100!important;
+    overflow:hidden!important;
+    align-self:auto!important;
+  }
+  .admin-sidebar .tabs {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  .admin-main {
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin-left:calc(clamp(218px,23vw,270px) + 24px)!important;
+  }
+}
+@media (min-width:769px) and (max-width:1050px) {
+  .admin-sidebar { left:12px!important; top:12px!important; bottom:12px!important; width:218px!important; }
+  .admin-main { margin-left:230px!important; }
+}
+@media (min-width:601px) and (max-width:768px) {
+  .admin-sidebar {
+    position:fixed!important;
+    left:10px!important;
+    top:10px!important;
+    bottom:10px!important;
+    width:190px!important;
+    height:auto!important;
+    z-index:100!important;
+  }
+  .admin-main { margin-left:200px!important; width:auto!important; padding:12px!important; }
+}
+</style>
+
 </body>
 </html>
