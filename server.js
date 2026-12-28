@@ -2331,9 +2331,12 @@ async function averaFetchImage(urlText) {
       const x=ip.toLowerCase(); return x==='::'||x==='::1'||x.startsWith('fc')||x.startsWith('fd')||x.startsWith('fe80:')||x.startsWith('::ffff:127.')||x.startsWith('::ffff:10.');
     };
     if (!resolved.length || resolved.some(x=>privateIp(x.address))) throw Object.assign(new Error('That image host is not publicly accessible.'),{status:400});
-    const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'AveraMenuImageImporter/1.0','Accept':'image/jpeg,image/png,image/webp,image/gif'}});
+    let response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(18000),headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Accept':'image/avif,image/webp,image/apng,image/*,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9','Referer':url.origin+'/'}});
+    if([403,429,503].includes(response.status)){
+      response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(18000),headers:{'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Accept':'*/*','Referer':url.origin+'/'}});
+    }
     if ([301,302,303,307,308].includes(response.status)) { const loc=response.headers.get('location'); if(!loc||redirects===3) throw Object.assign(new Error('Too many image redirects.'),{status:400}); url=new URL(loc,url); continue; }
-    if(!response.ok) throw Object.assign(new Error('Image host rejected the link. Try another image or upload it from your device.'),{status:400});
+    if(!response.ok) throw Object.assign(new Error('The image website '+url.hostname+' returned HTTP '+response.status+' and blocked Avera from downloading it. Save the picture to your device, then use “Or upload an image from your device”.'),{status:400});
     const declaredType=String(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
     const chunks=[];let size=0;
     for await(const chunk of response.body){size+=chunk.length;if(size>8*1024*1024)throw Object.assign(new Error('Images must be 8 MB or smaller.'),{status:413});chunks.push(Buffer.from(chunk));}
