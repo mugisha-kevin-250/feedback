@@ -61,7 +61,7 @@ app.use(cors({
     ],
     credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '12mb' }));
 // Always revalidate the HTML shell and service worker so normal reloads
 // cannot keep an older app version after a deployment.
 app.use((req, res, next) => {
