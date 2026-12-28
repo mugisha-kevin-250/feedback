@@ -2236,6 +2236,19 @@ async function normalizeMenuOrderItems(items){
   }
   return {normalized,total};
 }
+function getMenuOrderPageUrl(req, token) {
+  const origin = String(req.get('origin') || '');
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    const isCloudflarePages = parsed.protocol === 'https:' &&
+      (host === 'pages.dev' || host.endsWith('.pages.dev') ||
+       host === 'cloudflarepages.com' || host.endsWith('.cloudflarepages.com'));
+    if (isCloudflarePages) return parsed.origin + '/order.html?token=' + encodeURIComponent(token);
+  } catch (_) {}
+  return 'https://table-voice.pages.dev/order.html?token=' + encodeURIComponent(token);
+}
+
 app.post('/api/menu/orders',async(req,res)=>{
   try{
     const {normalized,total}=await normalizeMenuOrderItems(req.body.items);
@@ -2246,7 +2259,7 @@ app.post('/api/menu/orders',async(req,res)=>{
       const doc={id:generateId(),server_id:null,server_name:'',items:normalized,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:now.toISOString(),updated_at:now.toISOString()};
       fallbackData.menuOrders||=[];fallbackData.menuOrders.push(doc);saveFallbackDataToFile();orderId=doc.id;
     }
-    const orderUrl='https://'+req.get('host')+'/order.html?token='+publicToken;
+    const orderUrl=getMenuOrderPageUrl(req,publicToken);
     res.status(201).json({success:true,orderId,publicToken,totalAmount:total,orderUrl});
   }catch(e){console.error('Automatic menu order creation failed:',e);res.status(e.status||500).json({error:e.message||'Could not create the order QR code.'});}
 });
@@ -2265,7 +2278,7 @@ app.patch('/api/menu/orders/public/:token',async(req,res)=>{
       if(order.status!=='pending')return res.status(409).json({error:'This order has already been picked up by the restaurant.'});
       order.items=normalized;order.total_amount=total;order.updated_at=new Date().toISOString();saveFallbackDataToFile();
     }
-    res.set('Cache-Control','no-store');res.json({success:true,publicToken:token,totalAmount:total,orderUrl:'https://'+req.get('host')+'/order.html?token='+token});
+    res.set('Cache-Control','no-store');res.json({success:true,publicToken:token,totalAmount:total,orderUrl:getMenuOrderPageUrl(req,token)});
   }catch(e){console.error('Automatic menu order update failed:',e);res.status(e.status||500).json({error:e.message||'Could not update the order QR code.'});}
 });
 app.get('/api/menu/orders/public/:token', async (req,res)=>{
