@@ -12,6 +12,8 @@ const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const crypto = require('crypto');
 const stream = require('stream');
+const dns = require('dns').promises;
+const net = require('net');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -2314,6 +2316,65 @@ app.patch('/api/admin/menu/orders/:id', authenticateToken, async (req,res)=>{
     }
     res.json({success:true,status});
   }catch(e){console.error(e);res.status(500).json({error:'Failed to update order.'});}
+});
+
+
+async function averaFetchImage(urlText) {
+  let url = new URL(urlText);
+  for (let redirects = 0; redirects <= 3; redirects++) {
+    if (url.protocol !== 'https:' || url.username || url.password) throw Object.assign(new Error('Only public HTTPS image links are accepted.'), {status:400});
+    let resolved;
+    try { resolved = net.isIP(url.hostname) ? [{address:url.hostname}] : await dns.lookup(url.hostname,{all:true}); }
+    catch (_) { throw Object.assign(new Error('Image host could not be reached. Try another link.'),{status:400}); }
+    const privateIp = ip => {
+      if (net.isIP(ip) === 4) { const p=ip.split('.').map(Number); return p[0]===10||p[0]===127||p[0]===0||p[0]>=224||(p[0]===169&&p[1]===254)||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===192&&p[1]===168)||(p[0]===100&&p[1]>=64&&p[1]<=127); }
+      const x=ip.toLowerCase(); return x==='::'||x==='::1'||x.startsWith('fc')||x.startsWith('fd')||x.startsWith('fe80:')||x.startsWith('::ffff:127.')||x.startsWith('::ffff:10.');
+    };
+    if (!resolved.length || resolved.some(x=>privateIp(x.address))) throw Object.assign(new Error('That image host is not publicly accessible.'),{status:400});
+    const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'AveraMenuImageImporter/1.0','Accept':'image/jpeg,image/png,image/webp,image/gif'}});
+    if ([301,302,303,307,308].includes(response.status)) { const loc=response.headers.get('location'); if(!loc||redirects===3) throw Object.assign(new Error('Too many image redirects.'),{status:400}); url=new URL(loc,url); continue; }
+    if(!response.ok) throw Object.assign(new Error('Image host rejected the link. Try another image or upload it from your device.'),{status:400});
+    const type=String(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(type)) throw Object.assign(new Error('Link must return JPG, PNG, WEBP or GIF.'),{status:400});
+    const chunks=[];let size=0;
+    for await(const chunk of response.body){size+=chunk.length;if(size>8*1024*1024)throw Object.assign(new Error('Images must be 8 MB or smaller.'),{status:413});chunks.push(Buffer.from(chunk));}
+    const data=Buffer.concat(chunks);
+    const valid=(type==='image/jpeg'&&data[0]===255&&data[1]===216)||(type==='image/png'&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))||(type==='image/gif'&&data.subarray(0,3).toString()==='GIF')||(type==='image/webp'&&data.subarray(0,4).toString()==='RIFF'&&data.subarray(8,12).toString()==='WEBP');
+    if(!valid)throw Object.assign(new Error('The link did not return a valid image file.'),{status:400});
+    return {data,type};
+  }
+  throw Object.assign(new Error('Could not import image.'),{status:400});
+}
+async function saveAveraImage(data,type,res){
+  if(!isMongoConnected)return res.status(503).json({error:'Persistent image storage is unavailable. Try again shortly.'});
+  const inserted=await mongoose.connection.db.collection('menu_product_images').insertOne({data,content_type:type,size:data.length,created_at:new Date()});
+  return res.status(201).json({image_url:'https://customer-feedback-rev1.onrender.com/api/menu/images/'+inserted.insertedId.toString()});
+}
+app.post('/api/admin/menu/images/import',authenticateToken,async(req,res)=>{
+  try{const link=String(req.body.url||'').trim();if(!link||link.length>2048)return res.status(400).json({error:'Enter a valid image URL.'});const img=await averaFetchImage(link);await saveAveraImage(img.data,img.type,res);}
+  catch(e){console.error('Avera image import failed:',e);res.status(e.status||500).json({error:e.message||'Could not store this image.'});}
+});
+app.post('/api/admin/menu/images/upload',authenticateToken,async(req,res)=>{
+  try{
+    const match=String(req.body.dataUrl||'').match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+    if(!match)return res.status(400).json({error:'Choose a valid JPG, PNG, WEBP or GIF image.'});
+    const data=Buffer.from(match[2],'base64');
+    if(!data.length||data.length>8*1024*1024)return res.status(413).json({error:'Images must be 8 MB or smaller.'});
+    const type=match[1];
+    const valid=(type==='image/jpeg'&&data[0]===255&&data[1]===216)||(type==='image/png'&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))||(type==='image/gif'&&data.subarray(0,3).toString()==='GIF')||(type==='image/webp'&&data.subarray(0,4).toString()==='RIFF'&&data.subarray(8,12).toString()==='WEBP');
+    if(!valid)return res.status(400).json({error:'The selected file is not a valid image.'});
+    await saveAveraImage(data,type,res);
+  }catch(e){console.error('Avera image upload failed:',e);res.status(500).json({error:'Could not store this image.'});}
+});
+app.get('/api/menu/images/:id',async(req,res)=>{
+  try{
+    if(!isMongoConnected||!mongoose.Types.ObjectId.isValid(req.params.id))return res.status(404).end();
+    const img=await mongoose.connection.db.collection('menu_product_images').findOne({_id:new mongoose.Types.ObjectId(req.params.id)});
+    if(!img)return res.status(404).end();
+    const data=Buffer.from(img.data.buffer||img.data);
+    res.set({'Content-Type':img.content_type,'Content-Length':String(data.length),'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});
+    res.end(data);
+  }catch(e){console.error('Avera image read failed:',e);res.status(500).end();}
 });
 
 // Avera digital menu API. Public reads; admin-only writes.
