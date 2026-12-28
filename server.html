@@ -22,28 +22,36 @@ footer{padding:17px clamp(18px,4vw,34px);border-top:1px solid #fff2;display:flex
 @media(max-width:560px){.app{min-height:calc(100dvh - 28px);border-radius:22px}header{padding:15px}.brand img{width:40px;height:40px}.link{display:none}main{padding:28px 19px}.server{min-height:82px}footer{padding:14px 18px}}
 </style>
 <style id="avera-device-premium">
-:root{--device-green:#173f31;--device-gold:#d6ad69;--device-ink:#26392f;--device-paper:#fffaf2}
-body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.56),transparent 38%),radial-gradient(circle at 12% 15%,rgba(214,173,105,.18),transparent 27%),linear-gradient(145deg,#f8f3e9 0%,#efe7da 55%,#f7f0e5 100%)!important;color:var(--device-ink)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#b98d55 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
-.app{position:relative;isolation:isolate;width:min(1080px,100%);min-height:min(780px,calc(100vh - 40px));background:rgba(255,250,242,.91);border:1px solid rgba(174,135,78,.27);box-shadow:0 30px 90px rgba(47,57,43,.16);backdrop-filter:blur(14px)}
-header{border-bottom:1px solid #e8ddcc}.brand{color:#244936}.brand small{color:#a77a3c}
-main{padding:clamp(30px,6vw,72px)}.eyebrow{color:#a77a3c}.intro{color:#6e786f}
-h1{color:#203c30!important;max-width:760px}.server{position:relative;overflow:hidden;min-height:112px;border:1px solid #e5d6bf;background:linear-gradient(145deg,#fffdf8,#f4ecdf);color:#294536;box-shadow:0 12px 28px rgba(55,62,48,.08);font-size:1rem}
-.server::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-55px;top:-65px;background:radial-gradient(circle,rgba(214,173,105,.18),transparent 70%);pointer-events:none}
-.server:hover,.server:focus-visible{border-color:#bd9658;background:linear-gradient(145deg,#fffdf8,#f5ead8);box-shadow:0 18px 34px rgba(55,62,48,.13)}
-.avatar{background:linear-gradient(145deg,#214f3b,#173f31);color:#f4d49a;box-shadow:0 7px 16px #173f3125}
-.server-name{display:grid;gap:5px}.server-meta{font-size:.78rem;color:#8a7961;font-weight:600;letter-spacing:.02em}.server-stars{color:#c39239;letter-spacing:1px;font-size:.9rem}.server-crown{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:auto;border-radius:9px;background:linear-gradient(145deg,#f6e6b9,#d6ad69);color:#694c1d;box-shadow:0 4px 12px #bd965833;animation:crownFloat 2.8s ease-in-out infinite}
-.server .arrow{color:#a77a3c}.install{color:#765322;border-color:#d9c39e;background:#fffaf0}.state{color:#8b632b}
-footer{color:#887b69;border-top-color:#e8ddcc}
-.float-icon{position:fixed;z-index:0;pointer-events:none;opacity:.28;color:#bd9658;animation:iconDrift 7s ease-in-out infinite}
-.float-icon.one{left:5%;top:23%;font-size:28px}.float-icon.two{right:6%;top:19%;font-size:34px;animation-delay:-2s}.float-icon.three{left:9%;bottom:13%;font-size:24px;animation-delay:-4s}.float-icon.four{right:10%;bottom:12%;font-size:30px;animation-delay:-1s}
-@keyframes iconDrift{0%,100%{transform:translate3d(0,0,0) rotate(-8deg)}50%{transform:translate3d(9px,-18px,0) rotate(10deg)}}
+:root{--device-green:#123f2c;--device-deep:#09291c;--device-gold:#d7b56d;--device-paper:#f5f8f1}
+body{position:relative;isolation:isolate;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#286345 0%,transparent 48%),radial-gradient(circle at 12% 82%,#1b5538 0%,transparent 34%),linear-gradient(145deg,#061c12 0%,#0d3523 52%,#071e14 100%)!important;color:#f8f5e9}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:radial-gradient(#d7b56d 1px,transparent 1px);background-size:30px 30px}
+#three-scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.56}
+.app{position:relative;isolation:isolate;width:min(1080px,100%);min-height:min(780px,calc(100vh - 40px));background:linear-gradient(145deg,rgba(10,43,28,.94),rgba(7,31,20,.96));border:1px solid rgba(215,181,109,.34);box-shadow:0 32px 100px rgba(0,0,0,.38);backdrop-filter:blur(16px)}
+header{border-bottom:1px solid #d7b56d35}.brand{color:#fff8e9}.brand small{color:var(--device-gold)}
+main{padding:clamp(30px,6vw,72px)}.eyebrow{color:var(--device-gold)}.intro{color:#c4d4c7}
+h1{color:#fff9eb!important;max-width:760px}
+.grid{perspective:1100px;gap:18px}
+.server{position:relative;isolation:isolate;overflow:hidden;min-height:124px;border:1px solid rgba(215,181,109,.34);border-radius:22px;background:linear-gradient(135deg,rgba(29,91,59,.98),rgba(10,48,31,.98));color:#fff9eb;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);font-size:1rem;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s,border-color .3s,filter .3s;animation:cardCycle 7s ease-in-out infinite;animation-delay:calc(var(--card-index,0)*-.55s)}
+.server::before{content:"";position:absolute;z-index:-1;left:0;top:12px;bottom:12px;width:5px;border-radius:0 8px 8px 0;background:linear-gradient(180deg,#f5d994,#b8893d,#f5d994);box-shadow:0 0 18px #d7b56d55}
+.server::after{content:"";position:absolute;z-index:-1;width:150px;height:150px;right:-65px;top:-80px;border:1px solid #e5c77c35;border-radius:50%;box-shadow:0 0 0 12px #e5c77c09,0 0 0 25px #e5c77c06;transition:transform .5s}
+.server:hover,.server:focus-visible{transform:translateY(-9px) rotateX(4deg) rotateY(-3deg) scale(1.025);border-color:#f0d28a;box-shadow:0 28px 48px rgba(0,0,0,.38),0 0 28px #d7b56d2b,inset 0 1px rgba(255,255,255,.13);filter:brightness(1.12);outline:2px solid #d7b56d70;outline-offset:3px;animation-play-state:paused}
+.server:hover::after{transform:scale(1.35) rotate(22deg)}
+.avatar{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#397b52,#123f2c 72%);border:1px solid #e5c77c99;color:#ffe7a8;font-size:1.65rem;box-shadow:0 8px 22px #03180f80,0 0 0 5px #d7b56d12}
+.avatar::after{content:"";position:absolute;inset:-7px;border:1px solid #d7b56d55;border-radius:50%;border-top-color:#f1d58c;animation:avatarOrbit 8s linear infinite}
+.server-name{display:grid;gap:6px;min-width:0}.server-name strong{font-size:1.05rem;letter-spacing:.01em;color:#fff9e9}.server-meta{font-size:.76rem;color:#c0d4c4;font-weight:600;letter-spacing:.02em}.server-stars{color:#f1ce7d;letter-spacing:1px;font-size:.88rem}.server-crown{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:auto;border-radius:10px;background:linear-gradient(145deg,#f8e7b7,#c99b4c);color:#61451b;box-shadow:0 5px 15px #0004;animation:crownFloat 2.8s ease-in-out infinite}
+.server .arrow{color:#f1ce7d;font-size:1.4rem}.install{color:#f5dda7;border-color:#d7b56d66;background:#ffffff0b}.state{color:#f1ce7d}
+.empty{border:1px dashed #d7b56d77;border-radius:18px;padding:24px;color:#d1dfd3;background:#ffffff08}.retry{border-color:#d7b56d66;background:#ffffff12;color:#fff8e9}
+footer{color:#b8cdbd;border-top-color:#d7b56d35}
+.float-icon{color:#e0bd73;opacity:.2}
+@keyframes avatarOrbit{to{transform:rotate(360deg)}}
+@keyframes cardCycle{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(4deg)}}
-@media(max-width:560px){.app{min-height:calc(100dvh - 28px)}.server{min-height:94px}}
-@media(prefers-reduced-motion:reduce){.float-icon,.server-crown{animation:none!important}}
+@media(max-width:560px){.app{min-height:calc(100dvh - 28px)}.server{min-height:104px;padding:15px}.avatar{width:52px;height:52px;flex-basis:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<canvas id="three-scene" aria-hidden="true"></canvas>
 <span class="float-icon one" aria-hidden="true">✦</span><span class="float-icon two" aria-hidden="true">✧</span><span class="float-icon three" aria-hidden="true">❋</span><span class="float-icon four" aria-hidden="true">✦</span>
 <div class="app">
 <header><div class="brand"><img src="/avera.png" alt="Avera"><span>AVERA<small>RESTAURANT</small></span></div><div class="header-actions"><button class="install" id="installBtn" type="button">Install app</button><a class="link" href="/admin.html">Admin portal ↗</a></div></header>
@@ -57,6 +65,31 @@ footer{color:#887b69;border-top-color:#e8ddcc}
 <footer><span>AVERA · WORK WITH CARE</span><span>Restaurant feedback device</span></footer>
 </div>
 <script src="/avera-device-sdk.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.getElementById('three-scene');
+try{
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+ camera.position.z=13;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+ renderer.setSize(innerWidth,innerHeight);
+ const group=new THREE.Group();scene.add(group);
+ const gold=new THREE.MeshBasicMaterial({color:0xd7b56d,transparent:true,opacity:.34,wireframe:true});
+ const green=new THREE.MeshBasicMaterial({color:0x74b88a,transparent:true,opacity:.16,wireframe:true});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4.5,.012,8,140),gold);ring.rotation.x=.8;ring.rotation.y=.25;group.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.8,.009,8,160),green);ring2.rotation.x=1.25;ring2.rotation.y=-.4;group.add(ring2);
+ for(let i=0;i<18;i++){
+  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.025,THREE.MathUtils.randFloat(1.2,3.1),7),i%2?gold:green);
+  const a=i/18*Math.PI*2;stick.position.set(Math.cos(a)*THREE.MathUtils.randFloat(4.8,6.4),Math.sin(a)*THREE.MathUtils.randFloat(3.1,4.8),THREE.MathUtils.randFloat(-1,1));stick.rotation.z=a;group.add(stick);
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function animate(){if(!reduced){group.rotation.z+=.0007;group.rotation.y=Math.sin(performance.now()*.00015)*.08;}renderer.render(scene,camera);if(!reduced)requestAnimationFrame(animate);}
+ animate();
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+}catch(error){console.warn('Avera decorative 3D scene unavailable:',error);}
+</script>
 <script>
 const grid=document.getElementById('serverGrid');
 const state=document.getElementById('state');
@@ -81,7 +114,7 @@ async function loadTeam(){
   if(!servers.length){grid.innerHTML='<div class="empty">No active servers are available. Please ask the restaurant manager to add or activate staff members in the admin portal.</div>';return;}
   const serverEmojis=assignUniqueServerEmojis(servers);
   servers.forEach(server=>{
-   const button=document.createElement('button');button.type='button';button.className='server';
+   const button=document.createElement('button');button.type='button';button.className='server';button.style.setProperty('--card-index',String([...servers].indexOf(server)%8));
    const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=serverEmojis.get(String(server.id||server.name))||'🍽️';
    avatar.setAttribute('aria-label','Server emoji');
    const name=document.createElement('span');name.className='server-name';
