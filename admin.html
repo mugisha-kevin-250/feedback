@@ -2664,6 +2664,22 @@ document.addEventListener('click',function(event){
   .admin-sidebar .tabs button{font-size:.74rem!important;padding:7px 8px!important}
   .admin-main{padding:16px!important}
 }
+
+/* iPad portrait widths: retain the side navigation instead of collapsing it into the phone menu. */
+@media (min-width:601px) and (max-width:768px){
+  body{padding:10px!important}
+  .admin-page{display:grid!important;grid-template-columns:190px minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
+  .admin-sidebar{position:sticky!important;top:10px!important;width:auto!important;height:calc(100vh - 20px)!important;height:calc(100dvh - 20px)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:10px!important}
+  .admin-sidebar .page-header{display:grid!important;gap:8px!important;margin:0 0 6px!important;padding-bottom:9px!important}
+  .admin-sidebar .page-header h1{font-size:1.05rem!important;white-space:normal!important}
+  .admin-sidebar .logout-btn{width:100%!important;margin:0!important;padding:7px!important}
+  .admin-mobile-menu{display:none!important}
+  .admin-sidebar .tabs{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:6px 0!important}
+  .admin-sidebar .tabs button{width:100%!important;min-height:0!important;padding:7px 6px!important;font-size:.72rem!important;line-height:1.15!important;white-space:normal!important}
+  .admin-sidebar .avera-server-kiosk-link{margin:6px 0 0!important;padding:8px!important;font-size:.7rem!important}
+  .admin-main{width:100%!important;min-width:0!important;padding:12px!important}
+}
+
 </style>
 
 </body>
