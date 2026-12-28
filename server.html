@@ -62,16 +62,28 @@ const grid=document.getElementById('serverGrid');
 const state=document.getElementById('state');
 const installButton=document.getElementById('installBtn');
 const device=AveraDeviceSDK.create({apiBase:'https://customer-feedback-rev1.onrender.com/api'});
-function initials(name){return String(name||'S').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+const SERVER_EMOJIS=['👨‍🍳','👩‍🍳','🧑‍🍳','🦁','🐯','🐼','🦊','🐻','🐨','🐸','🐵','🐧','🦉','🦋','🐬','🦄','🐢','🦒','🐝','🦜','🐙','🦓','🐮','🐰','🐱','🐶','🐺','🦚','🐳','🦩'];
+function assignUniqueServerEmojis(servers){
+ const ordered=[...servers].sort((a,b)=>String(a.id||a.name).localeCompare(String(b.id||b.name)));
+ const assigned=new Map();
+ ordered.forEach((server,index)=>{
+  const emoji=SERVER_EMOJIS[index%SERVER_EMOJIS.length];
+  const suffix=index>=SERVER_EMOJIS.length?' '+(Math.floor(index/SERVER_EMOJIS.length)+1):'';
+  assigned.set(String(server.id||server.name),emoji+suffix);
+ });
+ return assigned;
+}
 async function loadTeam(){
  grid.innerHTML='<div class="empty">Loading team members…</div>';state.textContent='';
  try{
   const servers=await device.getActiveServers();
   grid.replaceChildren();
   if(!servers.length){grid.innerHTML='<div class="empty">No active servers are available. Please ask the restaurant manager to add or activate staff members in the admin portal.</div>';return;}
+  const serverEmojis=assignUniqueServerEmojis(servers);
   servers.forEach(server=>{
    const button=document.createElement('button');button.type='button';button.className='server';
-   const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=initials(server.name);
+   const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=serverEmojis.get(String(server.id||server.name))||'🍽️';
+   avatar.setAttribute('aria-label','Server emoji');
    const name=document.createElement('span');name.className='server-name';
    const nameText=document.createElement('strong');nameText.textContent=server.name||'Restaurant server';name.append(nameText);
    const rating=Number(server.avgRating||0), reviews=Number(server.reviewCount||0);
