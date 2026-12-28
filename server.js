@@ -2334,13 +2334,20 @@ async function averaFetchImage(urlText) {
     const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'AveraMenuImageImporter/1.0','Accept':'image/jpeg,image/png,image/webp,image/gif'}});
     if ([301,302,303,307,308].includes(response.status)) { const loc=response.headers.get('location'); if(!loc||redirects===3) throw Object.assign(new Error('Too many image redirects.'),{status:400}); url=new URL(loc,url); continue; }
     if(!response.ok) throw Object.assign(new Error('Image host rejected the link. Try another image or upload it from your device.'),{status:400});
-    const type=String(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
-    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(type)) throw Object.assign(new Error('Link must return JPG, PNG, WEBP or GIF.'),{status:400});
+    const declaredType=String(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
     const chunks=[];let size=0;
     for await(const chunk of response.body){size+=chunk.length;if(size>8*1024*1024)throw Object.assign(new Error('Images must be 8 MB or smaller.'),{status:413});chunks.push(Buffer.from(chunk));}
     const data=Buffer.concat(chunks);
-    const valid=(type==='image/jpeg'&&data[0]===255&&data[1]===216)||(type==='image/png'&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))||(type==='image/gif'&&data.subarray(0,3).toString()==='GIF')||(type==='image/webp'&&data.subarray(0,4).toString()==='RIFF'&&data.subarray(8,12).toString()==='WEBP');
-    if(!valid)throw Object.assign(new Error('The link did not return a valid image file.'),{status:400});
+    const signatures=[
+      ['image/jpeg',data.length>2&&data[0]===255&&data[1]===216],
+      ['image/png',data.length>8&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))],
+      ['image/gif',data.subarray(0,3).toString()==='GIF'],
+      ['image/webp',data.length>12&&data.subarray(0,4).toString()==='RIFF'&&data.subarray(8,12).toString()==='WEBP']
+    ];
+    const detected=signatures.find(([,ok])=>ok);
+    if(!detected)throw Object.assign(new Error('The link did not return a supported image file. Try a direct JPG, PNG, WEBP or GIF link, or upload the image from your device.'),{status:400});
+    const type=detected[0];
+    if(declaredType!=='application/octet-stream'&&declaredType!=='binary/octet-stream'&&declaredType!==type&&!declaredType.startsWith('image/'))throw Object.assign(new Error('The link returned a file that is not an image.'),{status:400});
     return {data,type};
   }
   throw Object.assign(new Error('Could not import image.'),{status:400});
@@ -2371,7 +2378,7 @@ app.get('/api/menu/images/:id',async(req,res)=>{
     if(!isMongoConnected||!mongoose.Types.ObjectId.isValid(req.params.id))return res.status(404).end();
     const img=await mongoose.connection.db.collection('menu_product_images').findOne({_id:new mongoose.Types.ObjectId(req.params.id)});
     if(!img)return res.status(404).end();
-    const data=Buffer.from(img.data.buffer||img.data);
+    const data=img.data&&typeof img.data.value==='function'?Buffer.from(img.data.value(true)):Buffer.from(img.data&&img.data.buffer?img.data.buffer:img.data);
     res.set({'Content-Type':img.content_type,'Content-Length':String(data.length),'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});
     res.end(data);
   }catch(e){console.error('Avera image read failed:',e);res.status(500).end();}
