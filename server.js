@@ -2347,7 +2347,6 @@ async function averaFetchImage(urlText) {
     const detected=signatures.find(([,ok])=>ok);
     if(!detected)throw Object.assign(new Error('The link did not return a supported image file. Try a direct JPG, PNG, WEBP or GIF link, or upload the image from your device.'),{status:400});
     const type=detected[0];
-    if(declaredType!=='application/octet-stream'&&declaredType!=='binary/octet-stream'&&declaredType!==type&&!declaredType.startsWith('image/'))throw Object.assign(new Error('The link returned a file that is not an image.'),{status:400});
     return {data,type};
   }
   throw Object.assign(new Error('Could not import image.'),{status:400});
