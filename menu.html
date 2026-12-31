@@ -144,7 +144,57 @@ function showOrderQr(url,total){currentOrderUrl=url;const host=document.getEleme
 document.getElementById('closeOrderQr').addEventListener('click',()=>document.getElementById('orderQrPanel').classList.remove('open'));
 function scheduleOrderSync(){clearTimeout(orderSyncTimer);if(!cartEntries().length||!currentOrderToken)return;orderSyncTimer=setTimeout(()=>syncCartOrder(false),500)}
 async function syncCartOrder(showQr=false){if(orderSyncPromise){await orderSyncPromise;if(showQr&&currentOrderUrl){const total=cartEntries().reduce((n,x)=>n+x.q*Number(x.p.price),0);showOrderQr(currentOrderUrl,total)}return}const items=cartEntries().map(x=>({productId:x.p.id,quantity:x.q}));if(!items.length)return;const revision=cartRevision;const description=(document.getElementById('orderDescription')?.value||'').trim().slice(0,1000);const state=document.getElementById('cartOrderState');const generate=document.getElementById('generateOrderQr');if(state)state.textContent=currentOrderToken?'Updating your complete order…':'Creating one QR code for all your items…';if(generate)generate.disabled=true;orderSyncPromise=(async()=>{const url=currentOrderToken?API+'/menu/orders/public/'+encodeURIComponent(currentOrderToken):API+'/menu/orders';const method=currentOrderToken?'PATCH':'POST';const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({items,description})});const data=await r.json();if(!r.ok)throw Error(data.error||'Could not prepare the order QR code.');currentOrderToken=data.publicToken||currentOrderToken;currentOrderUrl=data.orderUrl||currentOrderUrl;if(state)state.textContent='Your order is ready. Show the QR code to your server.';if(showQr)showOrderQr(currentOrderUrl,data.totalAmount)})();try{await orderSyncPromise}catch(e){console.error('Order QR generation/update failed:',e);if(state)state.textContent=e.message}finally{orderSyncPromise=null;if(generate)generate.disabled=!cartEntries().length}if(revision!==cartRevision)scheduleOrderSync()}
-async function init(){const loader=document.getElementById('menuBootLoader');const table=new URLSearchParams(location.search).get('table');if(table){const pill=document.getElementById('tableContext');pill.hidden=false;pill.textContent='Table '+table}try{const categoryResponse=await fetch(API+'/menu/categories?_='+Date.now(),{cache:'no-store'});if(!categoryResponse.ok)throw Error('Categories request failed ('+categoryResponse.status+')');const categoryData=await categoryResponse.json();categories=(Array.isArray(categoryData)?categoryData:categoryData.categories||[]).map(c=>({id:String(c.id??c._id??''),name:String(c.name??c.title??'').trim(),description:c.description||''})).filter(c=>c.id&&c.name);renderFilters();}catch(e){console.error('Could not load menu categories:',e);categories=[];renderFilters()}try{const productResponse=await fetch(API+'/menu/products?_='+Date.now(),{cache:'no-store'});if(!productResponse.ok)throw Error('Products request failed ('+productResponse.status+')');const productData=await productResponse.json();products=(Array.isArray(productData)?productData:productData.products||[]).map(p=>({...p,id:String(p.id??p._id??''),category_id:String(p.category_id??p.categoryId??p.category??'')}));render()}catch(e){console.error('Could not load menu products:',e);document.getElementById('products').innerHTML='<div class="empty-state"><i class="fa-solid fa-circle-exclamation"></i><h2>Menu products temporarily unavailable</h2><p>Please refresh and try again.</p></div>'}finally{loader.classList.add('done');setTimeout(()=>loader.remove(),300)}}
+async function fetchMenuJsonWithRetry(path,label){
+ const delays=[1200,2200,3500,5000,7000,9000,11000,12000];
+ let lastError;
+ for(let attempt=0;attempt<=delays.length;attempt++){
+  try{
+   const response=await fetch(API+path+'?_='+Date.now(),{cache:'no-store',headers:{'Accept':'application/json'},signal:AbortSignal.timeout(15000)});
+   if(!response.ok){
+    const error=new Error(label+' request failed ('+response.status+')');
+    error.status=response.status;
+    if(![408,425,429,500,502,503,504].includes(response.status))throw error;
+    lastError=error;
+   }else return await response.json();
+  }catch(error){
+   lastError=error;
+   if(error.name==='AbortError')lastError=new Error(label+' request timed out');
+  }
+  if(attempt<delays.length){
+   const status=document.getElementById('menuLoadStatus');
+   if(status)status.textContent='Connecting to the menu… retry '+(attempt+1)+' of '+delays.length;
+   await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+  }
+ }
+ throw lastError||new Error(label+' could not be loaded');
+}
+async function loadMenuData(){
+ const [categoryResult,productResult]=await Promise.allSettled([
+  fetchMenuJsonWithRetry('/menu/categories','Categories'),
+  fetchMenuJsonWithRetry('/menu/products','Products')
+ ]);
+ if(categoryResult.status==='fulfilled'){
+  const categoryData=categoryResult.value;
+  categories=(Array.isArray(categoryData)?categoryData:categoryData.categories||[]).map(c=>({id:String(c.id??c._id??''),name:String(c.name??c.title??'').trim(),description:c.description||''})).filter(c=>c.id&&c.name);
+ }else{console.error('Could not load menu categories after retries:',categoryResult.reason);categories=[];}
+ renderFilters();
+ if(productResult.status==='fulfilled'){
+  const productData=productResult.value;
+  products=(Array.isArray(productData)?productData:productData.products||[]).map(p=>({...p,id:String(p.id??p._id??''),category_id:String(p.category_id??p.categoryId??p.category??'')}));
+  render();
+ }else{
+  console.error('Could not load menu products after retries:',productResult.reason);
+  document.getElementById('products').innerHTML='<div class="empty-state"><i class="fa-solid fa-circle-exclamation"></i><h2>We are having trouble connecting</h2><p>The menu server is taking longer than usual. Please try again.</p><button type="button" id="retryMenuLoad" class="primary-action" style="margin-top:12px">Try again</button></div>';
+  document.getElementById('retryMenuLoad')?.addEventListener('click',()=>{const b=document.getElementById('retryMenuLoad');b.disabled=true;b.textContent='Reconnecting…';loadMenuData().finally(()=>{const l=document.getElementById('menuBootLoader');if(l)l.classList.add('done')})});
+ }
+}
+async function init(){
+ const loader=document.getElementById('menuBootLoader');
+ const table=new URLSearchParams(location.search).get('table');
+ if(table){const pill=document.getElementById('tableContext');pill.hidden=false;pill.textContent='Table '+table}
+ const status=document.createElement('p');status.id='menuLoadStatus';status.setAttribute('role','status');status.style.cssText='text-align:center;font-size:.82rem;color:var(--muted);margin:10px auto';loader?.appendChild(status);
+ try{await loadMenuData()}finally{if(loader){loader.classList.add('done');setTimeout(()=>loader.remove(),350)}}
+}
 document.getElementById('search').addEventListener('input',render);document.getElementById('clearSearch').addEventListener('click',()=>{document.getElementById('search').value='';render()});document.getElementById('feedbackBtn').addEventListener('click',()=>{const p=new URLSearchParams(location.search);p.set('startFeedback','1');location.href='/'+(p.toString()?'?'+p.toString():'')});document.getElementById('cartLaunch').addEventListener('click',()=>{document.getElementById('cartPanel').classList.add('open')});document.getElementById('orderDescription').addEventListener('input',()=>{cartRevision++;if(currentOrderToken)scheduleOrderSync()});
 const voiceButton=document.getElementById('voiceDescription');
 const voiceStatus=document.getElementById('voiceDescriptionStatus');
