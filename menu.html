@@ -37,6 +37,39 @@ main{width:min(100%,960px);padding:20px clamp(12px,3vw,24px) 110px}
   .section-title{margin:0 4px;font-size:.82rem}
 }
 @media(prefers-reduced-motion:reduce){.search-box{transition:none}}
+
+/* Stable centered loader and small-screen layout */
+#menuBootLoader{display:grid;place-items:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);min-height:100svh;min-height:100dvh}
+#menuBootLoader .loader-inner{width:min(100%,420px);margin:0 auto;justify-self:center;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#menuBootLoader .loader-status{display:block;width:100%;margin:12px 0 0;text-align:center;color:#c4dfcb}
+.product-row{min-width:0}
+.product-info{overflow-wrap:anywhere}
+.product-info p{overflow-wrap:anywhere}
+.category-bar{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+button,.category-chip,.add-button{touch-action:manipulation}
+@media(max-width:520px){
+  html{scroll-padding-top:120px}
+  main{width:100%;padding-left:10px;padding-right:10px}
+  .product-row{grid-template-columns:clamp(64px,19vw,82px) minmax(0,1fr);gap:10px;padding:12px 4px 48px;min-height:0}
+  .product-photo{width:100%;height:auto;aspect-ratio:1;max-width:82px}
+  .product-info{grid-column:2;grid-row:1;min-width:0}
+  .product-row .add-button{position:absolute;right:5px;bottom:9px;padding:8px 13px}
+  .product-row{position:relative}
+  .product-info h3{font-size:.9rem}
+  .product-info p{font-size:.76rem}
+  .footer-actions{width:100%}
+  .cart-launch{max-width:calc(100vw - 24px);font-size:.82rem}
+}
+@media(max-width:360px){
+  .top-header{padding-left:9px;padding-right:9px}
+  .top-header h1{font-size:1.35rem}
+  .category-chip{padding:9px 11px;font-size:.65rem}
+  .cart-launch{right:8px;bottom:8px;padding:11px 13px}
+  .dialog{padding:14px}
+}
+@media(min-width:900px){
+  main{width:min(100% - 36px,850px)}
+}
 </style>
 </head><body>
 <div id="menuBootLoader" role="status" aria-live="polite"><canvas id="avera-loader-canvas" aria-hidden="true"></canvas><div class="loader-glow" aria-hidden="true"></div><div class="loader-inner"><img class="loader-logo" src="/avera.png" alt=""><div class="loader-brand">AVERA</div><p class="loader-caption">A place to gather · A moment to remember</p><div class="loader-progress" aria-hidden="true"></div><div class="loader-status">Preparing your menu</div></div></div>
@@ -190,7 +223,7 @@ async function init(){
  const loader=document.getElementById('menuBootLoader');
  const table=new URLSearchParams(location.search).get('table');
  if(table){const pill=document.getElementById('tableContext');pill.hidden=false;pill.textContent='Table '+table}
- const status=document.createElement('p');status.id='menuLoadStatus';status.setAttribute('role','status');status.style.cssText='text-align:center;font-size:.82rem;color:var(--muted);margin:10px auto';loader?.appendChild(status);
+ const status=document.getElementById('menuLoadStatus')||document.createElement('p');status.id='menuLoadStatus';status.className='loader-status';status.setAttribute('role','status');status.textContent='Preparing your menu';const inner=loader?.querySelector('.loader-inner');if(inner&&!status.isConnected)inner.appendChild(status);
  try{await loadMenuData()}finally{if(loader){loader.classList.add('done');setTimeout(()=>loader.remove(),350)}}
 }
 document.getElementById('search').addEventListener('input',render);document.getElementById('clearSearch').addEventListener('click',()=>{document.getElementById('search').value='';render()});document.getElementById('feedbackBtn').addEventListener('click',()=>{const p=new URLSearchParams(location.search);p.set('startFeedback','1');location.href='/'+(p.toString()?'?'+p.toString():'')});document.getElementById('cartLaunch').addEventListener('click',()=>{document.getElementById('cartPanel').classList.add('open')});document.getElementById('orderDescription').addEventListener('input',()=>{cartRevision++;if(currentOrderToken)scheduleOrderSync()});
