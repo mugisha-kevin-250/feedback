@@ -2254,11 +2254,12 @@ function getMenuOrderPageUrl(req, token) {
 app.post('/api/menu/orders',async(req,res)=>{
   try{
     const {normalized,total}=await normalizeMenuOrderItems(req.body.items);
+    const description=String(req.body.description||'').trim().slice(0,1000);
     const publicToken=crypto.randomBytes(24).toString('hex');const now=new Date();let orderId;
     if(isMongoConnected){
-      const result=await mongoose.connection.db.collection('menu_orders').insertOne({server_id:null,server_name:'',items:normalized,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:now,updated_at:now});orderId=String(result.insertedId);
+      const result=await mongoose.connection.db.collection('menu_orders').insertOne({server_id:null,server_name:'',items:normalized,description,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:now,updated_at:now});orderId=String(result.insertedId);
     }else{
-      const doc={id:generateId(),server_id:null,server_name:'',items:normalized,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:now.toISOString(),updated_at:now.toISOString()};
+      const doc={id:generateId(),server_id:null,server_name:'',items:normalized,description,total_amount:total,currency:'RWF',public_token:publicToken,status:'pending',source:'digital_menu',created_at:now.toISOString(),updated_at:now.toISOString()};
       fallbackData.menuOrders||=[];fallbackData.menuOrders.push(doc);saveFallbackDataToFile();orderId=doc.id;
     }
     const orderUrl=getMenuOrderPageUrl(req,publicToken);
@@ -2268,17 +2269,18 @@ app.post('/api/menu/orders',async(req,res)=>{
 app.patch('/api/menu/orders/public/:token',async(req,res)=>{
   try{
     const token=String(req.params.token||'');if(!/^[a-f0-9]{48}$/.test(token))return res.status(404).json({error:'Order not found.'});
-    const {normalized,total}=await normalizeMenuOrderItems(req.body.items);let order;
+    const {normalized,total}=await normalizeMenuOrderItems(req.body.items);
+    const description=String(req.body.description||'').trim().slice(0,1000);let order;
     if(isMongoConnected){
       const db=mongoose.connection.db;order=await db.collection('menu_orders').findOne({public_token:token});
       if(!order)return res.status(404).json({error:'Order not found.'});
       if(order.status!=='pending')return res.status(409).json({error:'This order has already been picked up by the restaurant.'});
-      await db.collection('menu_orders').updateOne({public_token:token,status:'pending'},{$set:{items:normalized,total_amount:total,updated_at:new Date()}});
+      await db.collection('menu_orders').updateOne({public_token:token,status:'pending'},{$set:{items:normalized,description,total_amount:total,updated_at:new Date()}});
     }else{
       order=(fallbackData.menuOrders||[]).find(x=>x.public_token===token);
       if(!order)return res.status(404).json({error:'Order not found.'});
       if(order.status!=='pending')return res.status(409).json({error:'This order has already been picked up by the restaurant.'});
-      order.items=normalized;order.total_amount=total;order.updated_at=new Date().toISOString();saveFallbackDataToFile();
+      order.items=normalized;order.description=description;order.total_amount=total;order.updated_at=new Date().toISOString();saveFallbackDataToFile();
     }
     res.set('Cache-Control','no-store');res.json({success:true,publicToken:token,totalAmount:total,orderUrl:getMenuOrderPageUrl(req,token)});
   }catch(e){console.error('Automatic menu order update failed:',e);res.status(e.status||500).json({error:e.message||'Could not update the order QR code.'});}
@@ -2312,7 +2314,7 @@ app.get('/api/menu/orders/public/:token', async (req,res)=>{
     else order=(fallbackData.menuOrders||[]).find(x=>x.public_token===token);
     if(!order)return res.status(404).json({error:'This order link is invalid or expired.'});
     res.set('Cache-Control','no-store');
-    res.json({serverName:order.server_name||'Any available server',items:(order.items||[]).map(x=>({name:x.name,quantity:Number(x.quantity||0),unitPrice:Number(x.unit_price||0),lineTotal:Number(x.line_total||0)})),totalAmount:Number(order.total_amount||0),currency:'RWF',status:order.status||'pending',createdAt:order.created_at});
+    res.json({serverName:order.server_name||'Any available server',description:order.description||'',items:(order.items||[]).map(x=>({name:x.name,quantity:Number(x.quantity||0),unitPrice:Number(x.unit_price||0),lineTotal:Number(x.line_total||0)})),totalAmount:Number(order.total_amount||0),currency:'RWF',status:order.status||'pending',createdAt:order.created_at});
   }catch(e){console.error('Public order view failed:',e);res.status(500).json({error:'Could not load this order.'});}
 });
 app.get('/api/admin/menu/orders', authenticateToken, async (req,res)=>{
@@ -2320,7 +2322,7 @@ app.get('/api/admin/menu/orders', authenticateToken, async (req,res)=>{
     let rows=[];
     if(isMongoConnected) rows=await mongoose.connection.db.collection('menu_orders').find({}).sort({created_at:-1}).toArray();
     else rows=(fallbackData.menuOrders||[]).slice().reverse().slice(0,200);
-    res.json(rows.map(o=>({id:String(o._id||o.id),serverName:o.server_name||'Any available server',items:(o.items||[]).map(x=>({name:x.name,quantity:x.quantity,unitPrice:x.unit_price,lineTotal:x.line_total})),totalAmount:Number(o.total_amount||0),status:o.status||'pending',createdAt:o.created_at})));
+    res.json(rows.map(o=>({id:String(o._id||o.id),serverName:o.server_name||'Any available server',description:o.description||'',items:(o.items||[]).map(x=>({name:x.name,quantity:x.quantity,unitPrice:x.unit_price,lineTotal:x.line_total})),totalAmount:Number(o.total_amount||0),status:o.status||'pending',createdAt:o.created_at})));
   }catch(e){console.error(e);res.status(500).json({error:'Failed to load menu orders'});}
 });
 app.delete('/api/admin/menu/orders/completed',authenticateToken,async(req,res)=>{
